@@ -1,0 +1,26 @@
+{
+ "facts": {
+  "F1": 0.5,
+  "F2": 1,
+  "F3": 0.5,
+  "F4": 1,
+  "F5": 1,
+  "F6": 0,
+  "F7": 0,
+  "F8": 0.5,
+  "F9": 0,
+  "F10": 0.5,
+  "F11": 0.5,
+  "F12": 1
+ },
+ "errors": [
+  {
+   "claim": "The dev group pins `>=2.9.0,<3.0.0` (`pyproject.toml:154`)",
+   "why": "The line number is right, but the pin belongs to the `github-actions` dependency group, not a dev group. This is a minor mislabel."
+  }
+ ],
+ "extra_value": "It correctly confirms that runtime code has no v1-style API calls, separates docstring examples and .agents markdown from real runtime imports, and gives accurate line references for the private-API, deprecated eval_type_lenient and pydantic.color hotspots.",
+ "usefulness": 6,
+ "coverage": 0.574,
+ "judge_cost": 0.2514162
+}

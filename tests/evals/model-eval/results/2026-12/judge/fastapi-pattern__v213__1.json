@@ -1,0 +1,26 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 1,
+  "F4": 1,
+  "F5": 1,
+  "F6": 1,
+  "F7": 1,
+  "F8": 0.5,
+  "F9": 0.5,
+  "F10": 0,
+  "F11": 0.5,
+  "F12": 1
+ },
+ "errors": [
+  {
+   "claim": "Pitfall 5: when an override rebuilds the dependant, use_cache and OAuth scopes are not carried over, because the rebuilt get_dependant call at utils.py:632-638 passes only scope.",
+   "why": "The rebuild passes parent_oauth_scopes=_get_oauth_scopes(dependant=sub_dependant) as well as scope. The cache check also still uses the original sub_dependant.use_cache and its cache key, so neither the OAuth scopes nor use_cache is lost."
+  }
+ ],
+ "extra_value": "Correct, useful details beyond the rubric: the request and WebSocket call sites of solve_dependencies (routing.py:481 and :783), the special-cased Request/Response/BackgroundTasks/SecurityScopes params (utils.py:350), validation errors collected rather than raised, the unused async_exit_stack parameter kept for monkey-patchers, the contextvars/threadpool caveat, and the Annotated type-alias tip.",
+ "usefulness": 8,
+ "coverage": 0.86,
+ "judge_cost": 0.33484040000000004
+}

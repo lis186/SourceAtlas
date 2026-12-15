@@ -1,0 +1,30 @@
+{
+ "facts": {
+  "F1": 0.5,
+  "F2": 0.5,
+  "F3": 0.5,
+  "F4": 1,
+  "F5": 0,
+  "F6": 0.5,
+  "F7": 0,
+  "F8": 0,
+  "F9": 0,
+  "F10": 0.5,
+  "F11": 0.5,
+  "F12": 1
+ },
+ "errors": [
+  {
+   "claim": "The <3.0.0 cap is in the dev group (pyproject.toml:154).",
+   "why": "The cap at pyproject.toml:154 is in the `github-actions` dependency group, not a dev group."
+  },
+  {
+   "claim": "fastapi/exceptions.py:248 is listed as a pydantic_v1 probe.",
+   "why": "That line only defines the PydanticV1NotSupportedError class. It does not detect or probe for pydantic.v1."
+  }
+ ],
+ "extra_value": "It gives correct locked versions with uv.lock line numbers, correctly says the main dependency has no upper bound, and lists the TODO lines where the pydantic.v1 probes are marked for removal.",
+ "usefulness": 5,
+ "coverage": 0.407,
+ "judge_cost": 0.2460274
+}

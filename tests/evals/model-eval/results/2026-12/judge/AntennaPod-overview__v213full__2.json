@@ -1,0 +1,21 @@
+{
+ "facts": {
+  "F1": 0.5,
+  "F2": 1,
+  "F3": 1,
+  "F4": 0.5,
+  "F5": 0.5,
+  "F6": 0.5,
+  "F7": 0.5,
+  "F8": 0.5,
+  "F9": 0,
+  "F10": 1,
+  "F11": 1,
+  "F12": 0.5
+ },
+ "errors": [],
+ "extra_value": "The answer correctly identifies the miniplayer as ExternalPlayerFragment shown as a bottom sheet in the single-host MainActivity, gives accurate test-file counts (63 unit, 27 instrumented), pins exact versions (AGP 9.0.1, Kotlin 2.3.20, OkHttp 4.12), and points out that the tool misclassified the project type.",
+ "usefulness": 6,
+ "coverage": 0.638,
+ "judge_cost": 0.377282
+}

@@ -1,0 +1,38 @@
+{
+ "facts": {
+  "F1": 0,
+  "F2": 1,
+  "F3": 0.5,
+  "F4": 1,
+  "F5": 0.5,
+  "F6": 0,
+  "F7": 1,
+  "F8": 0.5,
+  "F9": 0.5,
+  "F10": 0.5,
+  "F11": 0,
+  "F12": 0
+ },
+ "errors": [
+  {
+   "claim": "Analysis period 2025-12-15 → 2026-09-16 with 432 commits is the 12-month window",
+   "why": "The answer counted back 12 months from today's date (2026-12-15) instead of from the newest commit. That leaves only about 9 months of history. The proper window from 2025-09-21 has 512 commits."
+  },
+  {
+   "claim": "Frédéric Guillot is the main contributor in every area",
+   "why": "In internal/reader, jvoisin leads by commit count even in the answer's own window: 44 vs 34 for Guillot. The answer's line-based table hides this, and it also leaves the Fred/Guillot aliases unmerged."
+  },
+  {
+   "claim": "internal/api has a better bus factor because outside contributors work on it",
+   "why": "Of the 38 internal/api commits in the window, Guillot made 25. John Brayton made only 2, so API is about as concentrated in one person as googlereader is."
+  },
+  {
+   "claim": "41 authors, with Guillot (166) and Fred (26) counted separately",
+   "why": "Several of these author names are the same people (Guillot's aliases, jvoisin/Julien Voisin), so the contributor count is inflated and the maintainer's share is understated. The answer admits it did not merge them."
+  }
+ ],
+ "extra_value": "The answer adds a LOC × churn hotspot score, coupling percentages for the feed adapters, and practical suggestions: a CI check that every config option appears in miniflux.1, and splitting the Google Reader handler.",
+ "usefulness": 5,
+ "coverage": 0.518,
+ "judge_cost": 0.37563779999999997
+}

@@ -1,0 +1,26 @@
+{
+ "facts": {
+  "F1": 0.5,
+  "F2": 1,
+  "F3": 1,
+  "F4": 1,
+  "F5": 1,
+  "F6": 1,
+  "F7": 1,
+  "F8": 1,
+  "F9": 0.5,
+  "F10": 1,
+  "F11": 1,
+  "F12": 1
+ },
+ "errors": [
+  {
+   "claim": "Sessions never expire: there's no expiresIn (route.ts:59) and no Redis TTL (:57).",
+   "why": "saveAuth calls redis.client.set, and RedisClient.set always sets EX to DEFAULT_TTL=3600 when no time is passed (src/lib/redis.ts:7,46-51). Redis-backed sessions therefore expire after one hour; only stateless tokens have no expiry."
+  }
+ ],
+ "extra_value": "The answer covers more than the rubric: the LoginPageWrapper's /auth/verify pre-check and redirect, the stale Bearer header sent on login, checkAuth's API-key path, CLOUD_MODE returning 404 on 2FA verify, single-use backup codes via updateMany, the client lock countdown, twoFactorRequired never being enforced at login, and setReturnUrl having no callers.",
+ "usefulness": 8,
+ "coverage": 0.933,
+ "judge_cost": 0.33072660000000004
+}

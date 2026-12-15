@@ -1,0 +1,21 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 1,
+  "F4": 1,
+  "F5": 1,
+  "F6": 0.5,
+  "F7": 1,
+  "F8": 0,
+  "F9": 0.5,
+  "F10": 1,
+  "F11": 0.5,
+  "F12": 0.5
+ },
+ "errors": [],
+ "extra_value": "The answer correctly flags that UserSessionState's raw-string encoding is persisted in Defaults[.lastSignedInUserID] (SwiftfinDefaults.swift:83), so changing it is a migration risk. It also covers the fallback to signed-out on a stale stored session and lists precise container-accessor sites (BaseItemDto.swift:482/523/559, UserViewLibrary.swift:325, MediaPlayerManager.swift:453), all of which I checked and found correct. One small gap: it says 7 files consume userSessionManager, but grep finds more, including UserSessionRootView, MainTabView, ServerTasksViewModel and PlaybackInformationSupplement.",
+ "usefulness": 8,
+ "coverage": 0.81,
+ "judge_cost": 0.3455266
+}

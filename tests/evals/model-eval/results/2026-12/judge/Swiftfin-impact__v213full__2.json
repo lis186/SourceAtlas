@@ -1,0 +1,26 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 0.5,
+  "F4": 0.5,
+  "F5": 1,
+  "F6": 1,
+  "F7": 1,
+  "F8": 0.5,
+  "F9": 0.5,
+  "F10": 1,
+  "F11": 0,
+  "F12": 0.5
+ },
+ "errors": [
+  {
+   "claim": "UserSessionManager.swift:325 constructs UserSession(server:user:)",
+   "why": "Line 325 is the start of resolveStoredSession(). The constructor call comes later in that function, so the line reference is slightly off, though the file and function are right."
+  }
+ ],
+ "extra_value": "It lists the exact @Injected sites (6) and requireUserSession() calls (16 across 12 files), and it names each non-manager consumer of serverSocketManager and serverConnectionManager (ActiveSessionsViewModel, ServerTasksViewModel, PlaybackInformationSupplement, ServerConnectionViewModel). All of these check out against the code.",
+ "usefulness": 6,
+ "coverage": 0.741,
+ "judge_cost": 0.35611100000000007
+}

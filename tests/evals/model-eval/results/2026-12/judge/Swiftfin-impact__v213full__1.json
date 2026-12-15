@@ -1,0 +1,21 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 0.5,
+  "F4": 1,
+  "F5": 1,
+  "F6": 0.5,
+  "F7": 1,
+  "F8": 0,
+  "F9": 0.5,
+  "F10": 1,
+  "F11": 0,
+  "F12": 0.5
+ },
+ "errors": [],
+ "extra_value": "Points out the force-unwrap `userSession!.client` at ServerUsersRow.swift:69 and gives grep-based counts of member usage (.client in 53 files, Container.shared.currentUserSession() at 27 sites, 6 @Injected sites), which help size a refactor; also correctly notes tvOS has no direct references.",
+ "usefulness": 7,
+ "coverage": 0.724,
+ "judge_cost": 0.30429419999999996
+}

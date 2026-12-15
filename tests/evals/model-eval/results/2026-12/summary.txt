@@ -65,3 +65,26 @@ umami-flow__finalopus__1 $0.65 64s out=9390ch
 umami-flow__finalre__1 $0.25 46s out=9496ch
 umami-flow__slim__1 $0.27 23s out=2625ch
 umami-flow__slim__2 $0.19 26s out=3252ch
+
+# 2026-12-15 (later) — v2.14.0 release gate. Same subset, Sonnet 5.5, same judge.
+# v213     = main @5ee1144 plugin/commands (PDA, 5 files per command) installed as .claude/skills/atlas.<c>/, model: stripped,
+#            script paths pointed at scripts/atlas via SA_SCRIPTS (best case; marketplace users may not get the scripts). Judged on chat answer.
+# v213full = same runs, judged on chat answer + report saved to .sourceatlas/
+# v214     = feature/v2.14-consolidation c46afc5 (C-line prompts, default save, full answer in chat), cmds/v214/. Judged on chat answer only.
+task                              casual             final           finalre              v213          v213full              v214
+AntennaPod-overview           0.30 (n=2)        0.83 (n=2)        0.60 (n=1)        0.54 (n=2)        0.65 (n=2)        0.72 (n=2)
+Swiftfin-impact               0.53 (n=2)        0.85 (n=2)        0.83 (n=1)        0.58 (n=2)        0.73 (n=2)        0.83 (n=2)
+fastapi-deps                  0.54 (n=2)        0.69 (n=2)        0.85 (n=1)        0.51 (n=2)        0.49 (n=2)        0.81 (n=2)
+fastapi-pattern               0.46 (n=2)        0.88 (n=2)        0.86 (n=1)        0.84 (n=2)        0.84 (n=2)        0.94 (n=2)
+miniflux-history              0.43 (n=2)        0.85 (n=2)        0.71 (n=1)        0.45 (n=2)        0.63 (n=2)        0.84 (n=2)
+umami-flow                    0.56 (n=2)        0.78 (n=2)        0.92 (n=1)        0.54 (n=2)        0.52 (n=2)        0.86 (n=2)
+
+overall (task-weighted)
+  casual               all-tasks=0.47 (k=6)  common-tasks=0.47 (k=6)  errors/answer=0.9
+  final                all-tasks=0.81 (k=6)  common-tasks=0.81 (k=6)  errors/answer=0.8
+  finalre              all-tasks=0.80 (k=6)  common-tasks=0.80 (k=6)  errors/answer=1.3
+  v213                 all-tasks=0.58 (k=6)  common-tasks=0.58 (k=6)  errors/answer=1.6
+  v213full             all-tasks=0.64 (k=6)  common-tasks=0.64 (k=6)  errors/answer=1.2
+  v214                 all-tasks=0.83 (k=6)  common-tasks=0.83 (k=6)  errors/answer=0.9
+
+Per-task gaps under 0.15 are noise; read only the common-tasks line as a comparison.

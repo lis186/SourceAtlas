@@ -1,0 +1,30 @@
+{
+ "facts": {
+  "F1": 0.5,
+  "F2": 1,
+  "F3": 0.5,
+  "F4": 0.5,
+  "F5": 0.5,
+  "F6": 1,
+  "F7": 1,
+  "F8": 0.5,
+  "F9": 0.5,
+  "F10": 0.5,
+  "F11": 0,
+  "F12": 0
+ },
+ "errors": [
+  {
+   "claim": "Period ends 2026-09-16 (latest commit)",
+   "why": "The newest commit on HEAD (and on --all) is dated 2026-09-21."
+  },
+  {
+   "claim": "The 12-month window starts 2025-12-15, giving 432 commits and 41 authors",
+   "why": "The window was taken from today's date rather than the newest commit. It drops about three months of history; the correct window from 2025-09-21 has about 512 commits and 48 authors. All the counts shift as a result, for example go.mod is 52 here instead of about 74."
+  }
+ ],
+ "extra_value": "Ranks hotspots by LOC × changes (the line counts and per-window change counts check out, e.g. handler.go has 1312 LOC, 24 changes and 6 authors), flags the manual three-place update across options.go, its test and miniflux.1, and gives concrete refactoring and review priorities.",
+ "usefulness": 6,
+ "coverage": 0.571,
+ "judge_cost": 0.3180254
+}

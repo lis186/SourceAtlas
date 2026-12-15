@@ -1,0 +1,26 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 0.5,
+  "F4": 1,
+  "F5": 1,
+  "F6": 0.5,
+  "F7": 0.5,
+  "F8": 1,
+  "F9": 0,
+  "F10": 1,
+  "F11": 1,
+  "F12": 1
+ },
+ "errors": [
+  {
+   "claim": "pyproject.toml:185 `pydantic-ai>=0.4.10` is in the Dev group",
+   "why": "It sits in the `translations` dependency group, not a dev group. This is a minor mislabel."
+  }
+ ],
+ "extra_value": "The answer adds useful context beyond the rubric: the v1 docs_src examples are excluded from tests (pyproject.toml:251-255), routing.py uses model_dump_json, and there is a practical upgrade checklist that includes adding a <3 cap to the runtime pin.",
+ "usefulness": 8,
+ "coverage": 0.796,
+ "judge_cost": 0.32115319999999997
+}

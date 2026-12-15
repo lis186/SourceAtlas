@@ -1,0 +1,21 @@
+{
+ "facts": {
+  "F1": 0,
+  "F2": 0.5,
+  "F3": 0.5,
+  "F4": 0.5,
+  "F5": 1,
+  "F6": 1,
+  "F7": 0.5,
+  "F8": 0.5,
+  "F9": 0,
+  "F10": 1,
+  "F11": 0.5,
+  "F12": 0.5
+ },
+ "errors": [],
+ "extra_value": "It adds useful security observations that check out against the code: unknown usernames skip bcrypt, which could leak timing; compareSync blocks the event loop; legacy tokens without pwd are still accepted; and useLoginQuery restores the session through /auth/verify.",
+ "usefulness": 6,
+ "coverage": 0.567,
+ "judge_cost": 0.3169536
+}

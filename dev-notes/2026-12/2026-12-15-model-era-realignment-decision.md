@@ -12,7 +12,7 @@ SourceAtlas 的方法論與指令寫於 2025-11/12。當時的前提是：模型
 
 | 線 | 位置 | 狀態 | 行數 (commands) | 有沒有量過 |
 |---|---|---|---|---|
-| A. 公開版 v2.13.1 | `main` | 使用者實際安裝的版本（marketplace `lis186-SourceAtlas`） | ~16k（PDA 五檔架構） | **沒量過**。`cur` 是它的前身（2025-12-20 的 `.claude/commands`），2026-01 的 PDA 重構之後就沒再量 |
+| A. 公開版 v2.13.1 | `main` | 使用者實際安裝的版本（marketplace `lis186-SourceAtlas`） | ~16k（PDA 五檔架構） | 2026-12-15 補量：0.58（只看對話）/ 0.64（含存檔），見 §3.6 |
 | B. skill-slim v3.0.0 | `origin/feature/skill-slim`（PR #130 `feature/steps-8-13` 從它分出） | 未合併 5 個月；本機 dev marketplace 在用 | 1,695（11 個 SKILL.md） | **2026-12 首次量測**（本文 §3） |
 | C. eval 驅動改寫 v3.0.0 | `~/dev/sourceatlas2` 工作目錄，**未 commit**，基底落後 main 181 個 commit | `~/.claude-personal/commands/atlas.*` symlink 到這裡，是作者日常在用的版本 | 542（9 個 `.md`） | 量過：193 runs + 193 judgments、train/test/holdout |
 
@@ -102,13 +102,32 @@ SourceAtlas 的方法論與指令寫於 2025-11/12。當時的前提是：模型
 1. **空跑會被記成合法的 0 分**：在本機環境（從一個 Claude Code session 內啟動，Claude Code 2.1.345）執行 `claude -p --dangerously-skip-permissions`，觀察到子 session 的 init 是 `tools=[]`、`slash_commands=[]`，卻仍然回報 `is_error:false`。為什麼會這樣沒有查證；「巢狀於 bypass session」只是推測。第一個 smoke run 就因此拿到 coverage 0.0、errors 0。裁判（`judge.sh`）與 rubric 產生器用的是同一個 flag，所以裁判也可能在不讀 code 的情況下打分。2026-10 的原始 run 沒有這個問題：抽查 init 有 107 個工具，裁判每次都跑 2–6 輪，所以那一輪的基準仍然有效。修正：改用 `--permission-mode acceptEdits --allowedTools …`；`run.sh` 加防呆，沒有工具、或 `/atlas.*` 沒載入的 run 會標成 INVALID，不會變成低分。
 2. **防呆自己也有 bug**：一開始假設 init 在 stream 的第一行，但有時第一行是 `dev_intent` 事件，結果 4 個有效 run 被誤標成 INVALID。改成搜尋 `subtype=init` 後，這 4 個 run 都重新驗證、補上判決。這也說明為什麼每個防呆都要先看它擋下來的東西對不對，不能只看它有沒有在擋。
 
+### 3.6 v2.14.0 發版門檻：補量 main 與整併版（同日稍晚）
+
+同一個 6 題子集、Sonnet 5.5、同一個裁判，每題 2 次。
+
+| 條件 | 內容 | 平均 |
+|---|---|---|
+| casual | 隨口問，沒有指令 | 0.47 |
+| v213 | main @5ee1144 的 PDA 指令（每個指令 5 個檔），只看對話 | 0.58 |
+| v213full | 同一批 run，對話加上存檔的報告 | 0.64 |
+| final | C 線（`--save` 才存），10 月 | 0.81 |
+| **v214** | 整併版：C 線 prompt、預設存檔、完整答案印在對話裡；只看對話 | **0.83** |
+
+- **門檻通過**：v214 比 v213full 高 0.19，6 題每題都不低於 v213。holdout（miniflux-history）是 0.84 對 0.45。
+- **把 C 線改成預設存檔沒有讓分數變差**（0.83 對 0.81，差距在雜訊範圍內）。12 個 run 都照預設存了檔，路徑符合 v2.13.1 的命名，答案也完整印在對話裡。slim 的失敗模式（報告寫進檔案、對話只給摘要）沒有重現。
+- **main 第一次被量到**：只看對話 0.58，和 slim 的 0.51／0.61 同一級，比隨口問只高 0.11–0.17。
+- **v213 是最好情況**：harness 把腳本路徑指到 repo 裡的 `scripts/atlas`。從 marketplace 安裝的使用者不一定拿得到這些腳本（skill-slim 的 `7b12831` 才修這件事）。
+- 防呆檢查：`run.sh` 每次 run 之前會清掉 `.sourceatlas/`，所以預設存檔的條件，第 2 次 run 不會讀到第 1 次的快取。5 個 repo 都停在指定的 commit 上。
+- harness 變更：`setup.sh` 支援多檔 skill 目錄（PDA），整個目錄照原樣裝進 `.claude/skills/atlas.<c>/`。`SA_SCRIPTS` 改寫腳本路徑，不會污染被分析的 repo。
+
 ### 3.5 沒驗到的部分
 
 - Opus 條件 n=1；slim n=2；6 題子集（holdout 只有 miniflux-history 1 題）。
 - slimfull 的報告是從 bash heredoc 指令字串擷取的，不是實際寫出的檔案（worktree 會被下一個 run 的 `git clean` 清掉）。
 - B 線的 refactor / seam / audit（C 線沒有這三個）不在 harness 範圍內，這次沒有量。
 - 沒有測 Haiku、Fable，也沒有測 plugin 安裝路徑（harness 是用專案層級的 `.claude/commands` 安裝）。
-- **A 線（main 上 v2.13.1 的 PDA 版）從來沒被量過。**
+- ~~A 線（main 上 v2.13.1 的 PDA 版）從來沒被量過。~~ 已在 §3.6 補量。
 - 搬進 repo 的 harness，已經照 README 用法端到端跑過 1 題（umami-flow：casual 0.52、final 0.88），`setup.sh` / `batch.py` / `compare.py` 都正常。全 29 題沒有從 repo 版重跑。
 - 所有 run 的 permission denials 都是 0。實際花費：runs $10.63 + 裁判 $13.82。
 
@@ -184,7 +203,7 @@ SourceAtlas 的方法論與指令寫於 2025-11/12。當時的前提是：模型
    - 保留 `atlas.reset`、`atlas.list` 的名稱。
    - **快取內容格式（YAML 欄位）採務實處理**：`.sourceatlas/` 是快取，不是承諾過的 API。欄位可以改，但 CHANGELOG 要明寫「快取格式改變���舊快取請用 `--force` 重跑」。
    - 代價：定位的改變（R4）不能靠主版號宣告，要在 README 和 release notes 寫清楚。
-3. **發版門檻**：整併之前，先用 harness 補量 main 的 v2.13.1 當作對照組。2.14.0 在 6 題子集上不能低於它，holdout 不能退步。
+3. **發版門檻**：整併之前，先用 harness 補量 main 的 v2.13.1 當作對照組。2.14.0 在 6 題子集上不能低於它，holdout 不能退步。→ **已通過**（§3.6：0.83 對 0.64）。
 
 仍未決定：
 

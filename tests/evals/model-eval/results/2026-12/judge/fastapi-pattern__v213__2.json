@@ -1,0 +1,26 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 1,
+  "F4": 1,
+  "F5": 1,
+  "F6": 1,
+  "F7": 0.5,
+  "F8": 0.5,
+  "F9": 0.5,
+  "F10": 0,
+  "F11": 0.5,
+  "F12": 1
+ },
+ "errors": [
+  {
+   "claim": "About 25 tests/test_dependency_*.py files",
+   "why": "There are 18 files matching tests/test_dependency_*, so the count is off by more than the ±2 the answer allows itself."
+  }
+ ],
+ "extra_value": "It gives correct extra detail: validation errors are collected rather than raised (utils.py:653-655), the async_exit_stack parameter is unused and marked for removal (utils.py:595-597), special types like Request and BackgroundTasks are injected by type annotation, and Security takes a SecurityScopes parameter.",
+ "usefulness": 8,
+ "coverage": 0.82,
+ "judge_cost": 0.3105088
+}

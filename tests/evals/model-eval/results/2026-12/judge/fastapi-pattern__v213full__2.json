@@ -1,0 +1,26 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 1,
+  "F4": 1,
+  "F5": 1,
+  "F6": 1,
+  "F7": 0.5,
+  "F8": 0.5,
+  "F9": 0.5,
+  "F10": 0,
+  "F11": 0.5,
+  "F12": 1
+ },
+ "errors": [
+  {
+   "claim": "tests/test_dependency_*.py comprises about 25 files",
+   "why": "There are 18 tests/test_dependency_* files, which is outside the answer's own ±2 margin."
+  }
+ ],
+ "extra_value": "It points out that validation errors are collected rather than raised, that the async_exit_stack parameter of solve_dependencies is unused and slated for removal, and that Request/Response/BackgroundTasks/SecurityScopes are injected by type through add_non_field_param_to_dependency, with accurate line references.",
+ "usefulness": 8,
+ "coverage": 0.82,
+ "judge_cost": 0.2480116
+}
