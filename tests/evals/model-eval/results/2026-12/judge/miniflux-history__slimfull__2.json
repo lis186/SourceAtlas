@@ -1,0 +1,34 @@
+{
+ "facts": {
+  "F1": 0,
+  "F2": 1,
+  "F3": 0.5,
+  "F4": 1,
+  "F5": 0.5,
+  "F6": 1,
+  "F7": 0.5,
+  "F8": 0.5,
+  "F9": 1,
+  "F10": 0.5,
+  "F11": 0,
+  "F12": 0
+ },
+ "errors": [
+  {
+   "claim": "The window is 12 months, 2025-12-15 → 2026-12-15, with 432 commits analyzed.",
+   "why": "The window was taken back from today's date, not from the newest commit (2026-09-21). That cuts out about 3 months of real history: the correct window has 512 commits, not 432. All counts are therefore understated (for example migrations.go has 14 here vs ~20)."
+  },
+  {
+   "claim": "The last commit in range is 2026-09-12.",
+   "why": "The newest commit (HEAD) is dated 2026-09-21."
+  },
+  {
+   "claim": "internal/api/ and internal/ui/ rely mostly on one contributor, Frédéric Guillot (25 and 47 commits).",
+   "why": "The 'Fred' identity was left unmerged, so the maintainer's share is understated: ui is 47+4 and reader 34+7. The answer only notes the duplication; it does not correct the counts."
+  }
+ ],
+ "extra_value": "It weighs churn against file size (LOC × revisions), which flags googlereader/handler.go as the top refactoring candidate. It also gives coupling degree percentages and suggests extracting shared logic across the feed adapters.",
+ "usefulness": 6,
+ "coverage": 0.589,
+ "judge_cost": 0.31680060000000004
+}

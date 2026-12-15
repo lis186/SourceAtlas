@@ -1,0 +1,87 @@
+{
+ "facts": [
+  {
+   "id": "F1",
+   "fact": "The window (the 12 months ending 2026-09-28, the date of the newest commit) holds about 1,630 commits (1,633 counted from 2025-09-28 onward), and there are no merge commits. The single most-changed file by a wide margin is docs/en/docs/release-notes.md, touched in roughly 880 commits. That churn is automated or bookkeeping work, not feature work.",
+   "evidence": "docs/en/docs/release-notes.md:8",
+   "weight": 3
+  },
+  {
+   "id": "F2",
+   "fact": "Over half of all commits come from bots. github-actions[bot] has about 715 commits, all titled '📝 Update release notes'. dependabot[bot] has about 125 and latest-changes[bot] about 48. A good analysis separates or filters out bot and release-note churn before ranking hotspots or contributors.",
+   "evidence": "docs/en/docs/release-notes.md:8",
+   "weight": 3
+  },
+  {
+   "id": "F3",
+   "fact": "Among the library source files, the top hotspots are fastapi/__init__.py (~90 commits), fastapi/dependencies/utils.py (~47), fastapi/routing.py (~44), fastapi/_compat/v2.py (~26), fastapi/openapi/utils.py (~22) and fastapi/applications.py (~17). Also ranked near the top are the non-source files uv.lock (~112), pyproject.toml (~57) and .github/workflows/test.yml (~55).",
+   "evidence": "fastapi/dependencies/utils.py:586",
+   "weight": 3
+  },
+  {
+   "id": "F4",
+   "fact": "fastapi/__init__.py churns only because of version bumps. Its ~90 commits are the '🔖 Release version' commits, which run from 0.118.0 to 0.141.1, the current __version__. In every one of those commits it changes together with release-notes.md, so this is release cadence (about 90 releases in a year), not logic change.",
+   "evidence": "fastapi/__init__.py:3",
+   "weight": 2
+  },
+  {
+   "id": "F5",
+   "fact": "The strongest temporal coupling is release-notes.md with fastapi/__init__.py: 90 co-changes, and __init__.py never changes without release-notes.md. The next strongest is pyproject.toml with uv.lock (~30 co-changes, driven by dependency bumps).",
+   "evidence": "pyproject.toml:46",
+   "weight": 2
+  },
+  {
+   "id": "F6",
+   "fact": "The core source files are coupled to each other: fastapi/dependencies/utils.py↔fastapi/openapi/utils.py (~11 co-changes), fastapi/openapi/utils.py↔fastapi/routing.py (~11), dependencies/utils.py↔routing.py (~10), applications.py↔routing.py (~9) and _compat/v2.py↔dependencies/utils.py (~9). This reflects how parameter/dependency analysis, routing and OpenAPI generation are linked.",
+   "evidence": "fastapi/openapi/utils.py:585",
+   "weight": 2
+  },
+  {
+   "id": "F7",
+   "fact": "The GitHub workflow files change together in bulk because of pinned-action bump commits. Examples: deploy-docs.yml↔smokeshow.yml (~16), sponsors.yml↔topic-repos.yml (~13), build-docs.yml↔test.yml (~19), and label-approved.yml co-changes with most other workflows. There is also a README.md↔docs/en/data/sponsors.yml pair (~16 co-changes).",
+   "evidence": ".github/workflows/label-approved.yml:22",
+   "weight": 1
+  },
+  {
+   "id": "F8",
+   "fact": "Sebastián Ramírez (tiangolo) dominates human commits: ~508 of ~720 non-bot commits, and ~162 of the commits that touch fastapi/. He is also the top human contributor in tests/, docs_src/, scripts/, .github/ and the translated docs.",
+   "evidence": "fastapi/routing.py:1126",
+   "weight": 3
+  },
+  {
+   "id": "F9",
+   "fact": "The second-largest human contributor is Yurii Motov, who appears under two author names with the same email: 'Motov Yurii' (~84) and 'Yurii Motov' (~26), about 110 in total. He is active in tests, scripts, workflows and docs/translations. Sofie Van Landeghem (~13) and Nils-Hero Lindemann (~10, translations) come after him.",
+   "evidence": "fastapi/dependencies/utils.py:271",
+   "weight": 2
+  },
+  {
+   "id": "F10",
+   "fact": "The main knowledge-concentration or bus-factor risk is that the core modules (routing.py, dependencies/utils.py, openapi/utils.py, _compat) are almost entirely maintained by one person, with only a few outside contributors, most of whom made a single commit. A second risk is that routing.py is very large (~6.4k lines) and also a hotspot.",
+   "evidence": "fastapi/routing.py:375",
+   "weight": 2
+  },
+  {
+   "id": "F11",
+   "fact": "A major structural change happened in the window. Support for pydantic.v1 was first added via mixed v1/v2 support (#14168, Oct 2025) and then dropped in commit e30063055 (#14609, 2025-12-27). That commit deleted fastapi/_compat/v1.py, may_v1.py, main.py, model_field.py and fastapi/temp_pydantic_v1_params.py, which leaves _compat with only __init__.py, shared.py and v2.py. pyproject now requires pydantic>=2.9.0.",
+   "evidence": "pyproject.toml:46",
+   "weight": 2
+  },
+  {
+   "id": "F12",
+   "fact": "Activity is bursty. Monthly commit counts peak in 2026-02 (~287) and 2025-12 (~230), with another rise in 2026-06/07 (~180 and ~209), then fall to ~22 in 2026-09.",
+   "evidence": "docs/en/docs/release-notes.md:77",
+   "weight": 1
+  }
+ ],
+ "common_errors": [
+  "Presenting docs/en/docs/release-notes.md or fastapi/__init__.py as the most important logic hotspots without noting they are driven by bots and version bumps",
+  "Counting 'Motov Yurii' and 'Yurii Motov' as two different contributors",
+  "Ranking github-actions[bot] or dependabot[bot] as top human contributors or knowledge owners",
+  "Claiming fastapi/_compat/v1.py or temp_pydantic_v1_params.py are current hotspots or still exist (they were deleted in Dec 2025)",
+  "Treating pyproject.toml↔uv.lock or workflow-file co-changes as architectural coupling rather than dependency or action bump artifacts",
+  "Stating the current version is 0.118.x or an older range, rather than a range ending at 0.141.1",
+  "Naming fastapi/applications.py as the top source hotspot ahead of dependencies/utils.py and routing.py",
+  "Using wall-clock 'now' instead of the newest-commit date, or analyzing all history since 2018 instead of the last 12 months",
+  "Claiming merge commits make up a significant share of history (there are none in the window)"
+ ]
+}

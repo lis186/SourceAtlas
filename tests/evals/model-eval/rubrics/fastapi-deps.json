@@ -1,0 +1,86 @@
+{
+ "facts": [
+  {
+   "fact": "The runtime dependency is `pydantic>=2.9.0` with no upper bound. The only other pin that caps pydantic below 3.0 is the `github-actions` dependency group (`pydantic >=2.9.0,<3.0.0`). The standard/all extras add `pydantic-settings >=2.0.0` and `pydantic-extra-types >=2.0.0`.",
+   "evidence": "pyproject.toml:46",
+   "weight": 3,
+   "id": "F1"
+  },
+  {
+   "fact": "The codebase supports only Pydantic v2. The package classifier is 'Framework :: Pydantic :: 2'. Pydantic v1 models, including `pydantic.v1` ones, are detected and rejected with `PydanticV1NotSupportedError` in `create_model_field` (utils.py) and in `jsonable_encoder` (encoders.py). A v1 compatibility layer is not supported.",
+   "evidence": "fastapi/utils.py:66",
+   "weight": 3,
+   "id": "F2"
+  },
+  {
+   "fact": "The pydantic integration is centralized in the `fastapi/_compat` package. `_compat/v2.py` holds the core adapter: the `ModelField` dataclass, which wraps a `TypeAdapter` for validate_python/dump_python/dump_json, plus `get_definitions`, `create_body_model` and `get_missing_field_error`. `_compat/shared.py` holds the annotation helpers and version detection. `_compat/__init__.py` re-exports both to other modules. An upgrade would mainly touch these files.",
+   "evidence": "fastapi/_compat/v2.py:113",
+   "weight": 3,
+   "id": "F3"
+  },
+  {
+   "fact": "The code imports pydantic private internals: `pydantic._internal._typing_extra` (used in `evaluate_forwardref`) and `GetJsonSchemaHandler` from `pydantic._internal._schema_generation_shared`. These are fragile across pydantic releases.",
+   "evidence": "fastapi/_compat/v2.py:25",
+   "weight": 3,
+   "id": "F4"
+  },
+  {
+   "fact": "The code branches on the pydantic version. `PYDANTIC_VERSION_MINOR_TUPLE` is computed from `pydantic.version.VERSION` in shared.py. It gates suppression of `UnsupportedFieldAttributeWarning` for pydantic >= 2.12. `evaluate_forwardref` uses getattr to choose between `try_eval_type` and `eval_type_lenient`, which has been deprecated since 2.10.",
+   "evidence": "fastapi/_compat/v2.py:147",
+   "weight": 3,
+   "id": "F5"
+  },
+  {
+   "fact": "There are TODO workarounds tied to specific pydantic versions. A local `asdict()`/`_Attrs` copy of FieldInfo attributes is used until the minimum reaches 2.12.3. A `GenerateJsonSchema` subclass overrides `bytes_schema` pending pydantic PR #12841. `is_pydantic_v1_model_instance`/`is_pydantic_v1_model_class` do a guarded `from pydantic import v1` until `pydantic.v1` is removed.",
+   "evidence": "fastapi/_compat/v2.py:73",
+   "weight": 2,
+   "id": "F6"
+  },
+  {
+   "fact": "FastAPI's parameter classes subclass pydantic's `FieldInfo`. `Param` (and through it Path/Query/Header/Cookie) and `Body` (with Form/File) inherit from `pydantic.fields.FieldInfo` and call `super().__init__` with pydantic field kwargs such as `validation_alias`, `serialization_alias`, `json_schema_extra` and `pattern`. This makes them sensitive to changes in the FieldInfo constructor or its `@final` status (the code carries `subclass-of-final-class` ignores).",
+   "evidence": "fastapi/params.py:26",
+   "weight": 2,
+   "id": "F7"
+  },
+  {
+   "fact": "The code implements pydantic core/JSON-schema hooks: `__get_pydantic_core_schema__` and `__get_pydantic_json_schema__` using `pydantic_core.core_schema.with_info_plain_validator_function`. This happens on `UploadFile` in datastructures.py and on the fallback `EmailStr` in openapi/models.py.",
+   "evidence": "fastapi/datastructures.py:145",
+   "weight": 2,
+   "id": "F8"
+  },
+  {
+   "fact": "`pydantic_core` is imported directly (`PydanticUndefined`, `PydanticUndefinedType`, `Url`, `CoreSchema`, `core_schema`) but is not declared as a direct dependency in pyproject. It comes in only transitively through pydantic.",
+   "evidence": "fastapi/encoders.py:27",
+   "weight": 2,
+   "id": "F9"
+  },
+  {
+   "fact": "Other pydantic models and APIs are used directly. The OpenAPI models are `BaseModel`s with `model_config = {\"extra\": \"allow\"}` (openapi/models.py). `ServerSentEvent` uses `AfterValidator`/`model_validator` (sse.py). `HTTPBasicCredentials`/`HTTPAuthorizationCredentials` are `BaseModel`s (security/http.py). `create_model` builds RequestErrorModel/WebSocketErrorModel (exceptions.py). `IncEx` is imported from `pydantic.main` (types.py). `jsonable_encoder` calls `obj.model_dump(mode=\"json\")` and special-cases AnyUrl, NameEmail, SecretStr/SecretBytes and the deprecated `pydantic.color.Color`.",
+   "evidence": "fastapi/openapi/models.py:57",
+   "weight": 2,
+   "id": "F10"
+  },
+  {
+   "fact": "CI tests against the minimum supported pydantic. The lowest-direct resolution job runs `uv pip install \"pydantic==2.9.0\"`. The lockfile resolves pydantic 2.13.4 / pydantic-core 2.46.4. mypy uses the `pydantic.mypy` plugin.",
+   "evidence": ".github/workflows/test.yml:129",
+   "weight": 1,
+   "id": "F11"
+  },
+  {
+   "fact": "The deprecated `pydantic.color.Color` import is wrapped in try/except ImportError with a stub-class fallback. `pydantic_extra_types.color.Color` is used as an alternative. This is a fragile spot if pydantic removes `pydantic.color`.",
+   "evidence": "fastapi/encoders.py:36",
+   "weight": 1,
+   "id": "F12"
+  }
+ ],
+ "common_errors": [
+  "Claiming that FastAPI still supports Pydantic v1 or has a working v1 compatibility layer (such as a `_compat/v1.py` or a `PYDANTIC_V2` flag that switches implementations). v1 models are now rejected with `PydanticV1NotSupportedError`.",
+  "Stating that the pydantic requirement has an upper bound such as `<3.0.0` in the core dependencies. Only the `github-actions` group has that bound; the runtime dependency is just `>=2.9.0`.",
+  "Giving the wrong minimum version, e.g. `>=1.7.4` or `>=2.7.0`, instead of 2.9.0.",
+  "Counting the `from pydantic import BaseModel` lines in applications.py/routing.py (e.g. routing.py:4038, applications.py:2358) as real runtime imports. They are inside docstring/Doc() examples.",
+  "Claiming the code uses v1-style APIs such as `.dict()`, `.json()`, `parse_obj`, `__fields__`, `orm_mode` or `@validator`. Runtime code uses v2 APIs (`model_dump`, `model_fields`, `TypeAdapter`, `model_validator`).",
+  "Saying that `pydantic_core` is a declared direct dependency in pyproject.toml.",
+  "Missing the private `pydantic._internal` imports, or saying the code relies only on public pydantic APIs.",
+  "Treating the docs_src/pydantic_v1_in_v2 tutorials or the .agents skill markdown as part of the library's runtime pydantic usage."
+ ]
+}

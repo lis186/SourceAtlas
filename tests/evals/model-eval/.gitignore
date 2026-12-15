@@ -1,0 +1,6 @@
+/repos/
+/wt/
+/runs/
+/judge*/
+*.raw
+__pycache__/

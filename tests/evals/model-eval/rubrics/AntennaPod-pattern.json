@@ -1,0 +1,87 @@
+{
+ "facts": [
+  {
+   "id": "F1",
+   "fact": "Background work uses AndroidX WorkManager. Every worker extends the synchronous androidx.work.Worker (not CoroutineWorker or ListenableWorker), has a (Context, WorkerParameters) constructor, and overrides doWork() to return Result.success(), Result.failure() or Result.retry(). The six workers are DatabaseMaintenanceWorker, AutomaticDatabaseExportWorker, WidgetUpdaterWorker, FeedUpdateWorker, EpisodeDownloadWorker and SyncService.",
+   "evidence": "storage/database-maintenance-service/src/main/java/de/danoeh/antennapod/storage/databasemaintenanceservice/DatabaseMaintenanceWorker.java:19",
+   "weight": 3
+  },
+  {
+   "id": "F2",
+   "fact": "DatabaseMaintenanceWorker (about 50 lines) is the simplest template for a new periodic worker. Its static enqueueIfNeeded(Context) builds a PeriodicWorkRequest every 3 days and calls enqueueUniquePeriodicWork with ExistingPeriodicWorkPolicy.KEEP under a constant WORK_ID. Its doWork() opens PodDBAdapter, calls clearOldDownloadLog(), closes the adapter and returns success.",
+   "evidence": "storage/database-maintenance-service/src/main/java/de/danoeh/antennapod/storage/databasemaintenanceservice/DatabaseMaintenanceWorker.java:22-41",
+   "weight": 3
+  },
+  {
+   "id": "F3",
+   "fact": "Convention: each worker is scheduled through a static helper on the worker class (enqueueIfNeeded or enqueueWork) or through a manager/interface implementation (FeedUpdateManagerImpl, SynchronizationQueueImpl, DownloadServiceInterfaceImpl). Scheduling always uses unique work names (enqueueUniqueWork or enqueueUniquePeriodicWork) with a private String WORK_ID constant.",
+   "evidence": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/FeedUpdateManagerImpl.java:45-59",
+   "weight": 2
+  },
+  {
+   "id": "F4",
+   "fact": "Periodic workers are registered in MainActivity.onCreate. It calls FeedUpdateManager.restartUpdateAlarm(this, false), AutomaticDatabaseExportWorker.enqueueIfNeeded(this, false) and DatabaseMaintenanceWorker.enqueueIfNeeded(this). A new periodic worker must be enqueued there, or it never runs.",
+   "evidence": "app/src/main/java/de/danoeh/antennapod/activity/MainActivity.java:216-219",
+   "weight": 3
+  },
+  {
+   "id": "F5",
+   "fact": "Pattern for preference-gated and rescheduled work: when the feature is disabled, enqueueIfNeeded/restartUpdateAlarm calls cancelUniqueWork. Otherwise it enqueues with KEEP at startup, and with REPLACE (or CANCEL_AND_REENQUEUE for feed update) when the user changes the setting. AutomaticDatabaseExportWorker is called with replace=true from ImportExportPreferencesFragment. doWork() also re-checks the preference and returns early.",
+   "evidence": "storage/importexport/src/main/java/de/danoeh/antennapod/storage/importexport/AutomaticDatabaseExportWorker.java:39-61",
+   "weight": 2
+  },
+  {
+   "id": "F6",
+   "fact": "Workers that may run as expedited or foreground work override getForegroundInfoAsync(). It returns Futures.immediateFuture(new ForegroundInfo(R.id.<notification id>, notification)), built with NotificationCompat on a NotificationUtils channel such as CHANNEL_ID_REFRESHING. Each module declares its notification id in its own res/values/ids.xml (for example notification_db_maintenance). The module also needs the libs.androidx.work.runtime and libs.guava dependencies.",
+   "evidence": "storage/database-maintenance-service/src/main/java/de/danoeh/antennapod/storage/databasemaintenanceservice/DatabaseMaintenanceWorker.java:43-52",
+   "weight": 2
+  },
+  {
+   "id": "F7",
+   "fact": "Richer request options are used in several places. setConstraints with a NetworkType chosen from user preferences (UNMETERED vs CONNECTED). setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST) for user-triggered work. setInputData(Data) to pass parameters, read back via getInputData(). addTag, so the UI can observe progress through getWorkInfosByTagLiveData in MainActivity. setBackoffCriteria(EXPONENTIAL, 10 minutes) in sync.",
+   "evidence": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/FeedUpdateManagerImpl.java:69-90",
+   "weight": 2
+  },
+  {
+   "id": "F8",
+   "fact": "Retry and error conventions: return Result.retry() for transient errors and bound retries with getRunAttemptCount(). EpisodeDownloadWorker fails after the third attempt (isLastRunAttempt: getRunAttemptCount() >= 2). SyncService notifies only when getRunAttemptCount() % 3 == 2. Errors reach the user as a MessageEvent on EventBus if there is a subscriber; otherwise as a notification after checking the POST_NOTIFICATIONS permission.",
+   "evidence": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/episode/EpisodeDownloadWorker.java:217-231",
+   "weight": 2
+  },
+  {
+   "id": "F9",
+   "fact": "Cancellation handling: long-running workers check isStopped() inside their loops (FeedUpdateWorker.refreshFeeds) and override onStopped() to cancel in-flight work (EpisodeDownloadWorker cancels its downloader). FeedUpdateWorker adds a cancel action to its notification using WorkManager.createCancelPendingIntent(getId()).",
+   "evidence": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/episode/EpisodeDownloadWorker.java:123-129",
+   "weight": 1
+  },
+  {
+   "id": "F10",
+   "fact": "Testing: the repo has no WorkManager test infrastructure. No test uses work-testing, TestWorkerBuilder or WorkManagerTestInitHelper, and no worker has a direct unit test. The testing approach is to put logic in plain helper classes tested with Robolectric (for example LocalFeedUpdaterTest). WorkManager-backed services are swapped out through static setInstance/setImpl stubs such as SynchronizationQueueStub and DownloadServiceInterfaceStub.",
+   "evidence": "net/download/service/src/test/java/de/danoeh/antennapod/net/download/service/feed/local/LocalFeedUpdaterTest.java:53",
+   "weight": 2
+  },
+  {
+   "id": "F11",
+   "fact": "Workers that sit behind an abstraction use a module split: an abstract singleton in a *service-interface module (for example FeedUpdateManager with getInstance/setInstance) and a *Impl in the service module. The Impl is wired up in ClientConfigurator.initialize, for example FeedUpdateManager.setInstance(new FeedUpdateManagerImpl()) and SynchronizationQueue.setInstance(new SynchronizationQueueImpl(context)).",
+   "evidence": "app/src/main/java/de/danoeh/antennapod/ClientConfigurator.java:50-53",
+   "weight": 1
+  },
+  {
+   "id": "F12",
+   "fact": "A new worker in a new Gradle module needs three things. The module has to be added in settings.gradle (like ':storage:database-maintenance-service') and as a dependency in app/build.gradle. Its build.gradle applies common.gradle and playFlavor.gradle and adds implementation libs.androidx.work.runtime (version 2.10.3 in gradle/libs.versions.toml).",
+   "evidence": "storage/database-maintenance-service/build.gradle:1-19",
+   "weight": 1
+  }
+ ],
+ "common_errors": [
+  "Claiming workers use Kotlin CoroutineWorker or RxWorker; all workers are Java classes extending androidx.work.Worker",
+  "Claiming workers use Hilt/Dagger (@HiltWorker, @AssistedInject) or a custom WorkerFactory / Configuration.Provider in the Application class; WorkManager uses its default initializer with no DI",
+  "Saying the repo has worker unit tests using TestListenableWorkerBuilder, TestWorkerBuilder or WorkManagerTestInitHelper; no such tests or work-testing dependency exist",
+  "Describing background work as done with Android Services, JobScheduler, AlarmManager or JobIntentService (restartUpdateAlarm is only a legacy name; it enqueues WorkManager periodic work)",
+  "Claiming periodic work is scheduled in PodcastApp/Application.onCreate or ClientConfigurator; it is enqueued from MainActivity.onCreate",
+  "Stating that SyncService is an Android Service; it is a WorkManager Worker despite its name",
+  "Saying workers are declared in AndroidManifest.xml",
+  "Claiming ExistingPeriodicWorkPolicy.REPLACE is used at startup; startup uses KEEP, and REPLACE or CANCEL_AND_REENQUEUE is used only when settings change",
+  "Stating the DatabaseMaintenanceWorker or AutomaticDatabaseExportWorker interval is daily or weekly instead of 3 days, or that feed update runs every 3 days instead of hourly"
+ ]
+}

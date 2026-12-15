@@ -1,0 +1,87 @@
+{
+ "facts": [
+  {
+   "id": "F1",
+   "fact": "FeedItem is defined in the `:model` module at model/src/main/java/de/danoeh/antennapod/model/feed/FeedItem.java. It is a plain Java class that implements java.io.Serializable. Its equality depends only on `id`: equals compares ids and hashCode hashes the id. Changing this identity semantics would affect any code that deduplicates FeedItems in lists or sets, or looks them up with indexOf/contains.",
+   "evidence": "model/src/main/java/de/danoeh/antennapod/model/feed/FeedItem.java:20",
+   "weight": 3
+  },
+  {
+   "id": "F2",
+   "fact": "The persistence mapping is spread over several places that all have to stay in sync. PodDBAdapter defines the FeedItems table columns in CREATE_TABLE_FEED_ITEMS and the list of selected columns in KEYS_FEED_ITEM_WITHOUT_DESCRIPTION. updateOrInsertFeedItem writes each field into ContentValues. FeedItemCursor reads the columns back with getColumnIndexOrThrow. A new persisted field therefore needs edits in all of these places.",
+   "evidence": "storage/database/src/main/java/de/danoeh/antennapod/storage/database/PodDBAdapter.java:184",
+   "weight": 3
+  },
+  {
+   "id": "F3",
+   "fact": "FeedItemCursor.getFeedItem() calls the long positional constructor that is documented as \"used by DBReader\" (id, title, link, pubDate, paymentLink, feedId, hasChapters, imageUrl, state, itemIdentifier, autoDownloadEnabled, podcastIndexChapterUrl, transcriptType, transcriptUrl, socialInteractUrl). It also sets the TAG_FAVORITE and TAG_QUEUE tags from the computed columns is_favorite and is_in_queue. Adding, removing or reordering constructor parameters breaks this mapper, and same-typed String parameters could be silently swapped.",
+   "evidence": "storage/database/src/main/java/de/danoeh/antennapod/storage/database/mapper/FeedItemCursor.java:63",
+   "weight": 3
+  },
+  {
+   "id": "F4",
+   "fact": "Any new or changed FeedItems column needs a schema migration. PodDBAdapter.VERSION (currently 3110000) must be bumped, and DBUpgrader.upgrade needs a matching `ALTER TABLE ... ADD COLUMN` step, as earlier releases did for social_interact_url (<3080000) and the transcript columns (<3050000).",
+   "evidence": "storage/database/src/main/java/de/danoeh/antennapod/storage/database/DBUpgrader.java:352",
+   "weight": 3
+  },
+  {
+   "id": "F5",
+   "fact": "When a feed is refreshed, FeedDatabaseWriter merges the parsed items into the stored items using FeedItem.updateFromOther(). A new field that is not copied in updateFromOther will never be updated on refresh. The duplicate detection used here also depends on FeedItem fields: FeedItemDuplicateGuesserPool keys items by getIdentifyingValue() (itemIdentifier, then title, then media URL, then link), and FeedItemDuplicateGuesser.seemDuplicates compares title, pubDate and media.",
+   "evidence": "storage/database/src/main/java/de/danoeh/antennapod/storage/database/FeedDatabaseWriter.java:144",
+   "weight": 3
+  },
+  {
+   "id": "F6",
+   "fact": "Feed parsers in parser/feed create and fill FeedItems during XML parsing. Rss20 and Atom create them with `new FeedItem()`, and namespace handlers such as DublinCore and SimpleChapters set further fields.",
+   "evidence": "parser/feed/src/main/java/de/danoeh/antennapod/parser/feed/namespace/Rss20.java:45",
+   "weight": 2
+  },
+  {
+   "id": "F7",
+   "fact": "FeedItem and FeedMedia are tightly coupled in both directions. FeedMedia keeps a volatile FeedItem reference and an itemID, and FeedItem.setId/setMedia propagate the id to the media. FeedMedia reads FeedItem fields such as title, imageUrl, description and isNew, and uses getIdentifyingValue.",
+   "evidence": "model/src/main/java/de/danoeh/antennapod/model/feed/FeedMedia.java:44",
+   "weight": 2
+  },
+  {
+   "id": "F8",
+   "fact": "Some FeedItem data crosses process boundaries. ShareDialog puts the FeedItem into a Bundle with putSerializable, so every non-transient field must remain Serializable. WearSerializer converts FeedItem to and from JSON for the Wear OS app, which consumes FeedItem in app-wearos Kotlin code such as WearDataRepository.kt. EpisodeAction.Builder builds sync actions from the item's feed, media and itemIdentifier.",
+   "evidence": "app/src/main/java/de/danoeh/antennapod/ui/share/ShareDialog.java:26",
+   "weight": 2
+  },
+  {
+   "id": "F9",
+   "fact": "Loading is split, which matters for new heavy fields. Item queries leave out the description column (KEYS_FEED_ITEM_WITHOUT_DESCRIPTION), and DBReader.loadDescriptionOfFeedItem loads it on demand through setDescriptionIfLonger. Chapters are transient, and the hasChapters flag is only set from the DB. Every DBReader method that returns FeedItems goes through FeedItemCursor, including getQueue, getEpisodes, getFeedItem, getFeedItemList and getFeedItemByGuidOrEpisodeUrl.",
+   "evidence": "storage/database/src/main/java/de/danoeh/antennapod/storage/database/DBReader.java:473",
+   "weight": 2
+  },
+  {
+   "id": "F10",
+   "fact": "The blast radius is wide. About 137 Java files reference FeedItem, most of them in app (about 63 files), followed by storage/database, net/download/service, model, parser/feed and playback/service. Other dependents include the event module (FeedItemEvent, QueueEvent), playback/cast, net/sync and several ui modules.",
+   "evidence": "event/src/main/java/de/danoeh/antennapod/event/FeedItemEvent.java:11",
+   "weight": 1
+  },
+  {
+   "id": "F11",
+   "fact": "The tests that directly cover FeedItem behaviour are model/src/test/.../FeedItemTest.java (updateFromOther, played/new state, shownotes), FeedItemMother.java and FeedItemFallbackLinkTest.java. Database-level tests include FeedDatabaseWriterTest, FeedItemDuplicateGuesserTest, FeedItemDuplicateGuesserPoolTest and FeedItemPermutorsTest. The DbReaderTest and DbWriterTest suites live in net/download/service/src/test, not in storage/database. WearSerializerTest and the parser tests (RssParserTest, AtomParserTest) also need re-running.",
+   "evidence": "model/src/test/java/de/danoeh/antennapod/model/feed/FeedItemTest.java:28",
+   "weight": 2
+  },
+  {
+   "id": "F12",
+   "fact": "PlaybackService relies on FeedItem.getIdentifyingValue() to track auto-skip and position-reset state. Changing how the identifying value is computed would change playback behaviour.",
+   "evidence": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/PlaybackService.java:1201",
+   "weight": 1
+  }
+ ],
+ "common_errors": [
+  "Claiming FeedItem is a Room @Entity or uses annotations or a DAO. Persistence is hand-written SQLite in PodDBAdapter, FeedItemCursor and DBUpgrader.",
+  "Claiming FeedItem implements Parcelable. It implements java.io.Serializable.",
+  "Claiming that equals/hashCode compare all fields or itemIdentifier. They compare only the id.",
+  "Saying a new column only needs a CREATE TABLE change, without bumping PodDBAdapter.VERSION and adding a DBUpgrader migration.",
+  "Placing DbReaderTest and DbWriterTest under storage/database/src/test. They are in net/download/service/src/test.",
+  "Claiming the description is loaded by FeedItemCursor or the default item queries. It is excluded and lazy-loaded through DBReader.loadDescriptionOfFeedItem.",
+  "Claiming the chapters list or the feed reference is persisted or serialized with the item. Both are transient.",
+  "Referring to Kotlin data classes or Kotlin files for FeedItem. The model is Java; only the app-wearos consumers are Kotlin.",
+  "Saying tags (queue/favorite) are stored in columns of the FeedItems table. They are computed from the Queue and Favorites tables via subqueries."
+ ]
+}

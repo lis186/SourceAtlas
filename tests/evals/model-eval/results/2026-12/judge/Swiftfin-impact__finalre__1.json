@@ -1,0 +1,21 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 0.5,
+  "F4": 1,
+  "F5": 1,
+  "F6": 0.5,
+  "F7": 1,
+  "F8": 0.5,
+  "F9": 1,
+  "F10": 1,
+  "F11": 0.5,
+  "F12": 0.5
+ },
+ "errors": [],
+ "extra_value": "The answer adds verified call-site counts: currentUserSession appears 27 times in 20 files and requireUserSession 16 times in 12 files. It also points out the UserSessionState raw-value persistence risk with its .signedOut fallback, the policy-gated UI properties at BaseItemDto.swift:523 and :559, and that ServerUsersRow is referenced only in the iOS target.",
+ "usefulness": 8,
+ "coverage": 0.828,
+ "judge_cost": 0.3597282
+}

@@ -1,0 +1,21 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 0.5,
+  "F4": 0.5,
+  "F5": 0.5,
+  "F6": 0,
+  "F7": 1,
+  "F8": 0,
+  "F9": 0,
+  "F10": 0.5,
+  "F11": 0.5,
+  "F12": 0.5
+ },
+ "errors": [],
+ "extra_value": "It gives usage counts by member (client/user/server) and reports no @objc or unowned exposure, which helps size the blast radius. ItemContentGroupProvider is correctly identified as an extra dependent that takes a UserSession parameter.",
+ "usefulness": 5,
+ "coverage": 0.534,
+ "judge_cost": 0.34938339999999996
+}

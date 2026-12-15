@@ -1,0 +1,86 @@
+{
+ "facts": [
+  {
+   "id": "F1",
+   "fact": "Over the last 12 months (to the newest commit on 2026-09-16) there are about 500 commits (≈512 counting from exactly one year before the newest commit). Activity peaked in March 2026 (~97 commits) and May 2026 (~80), then dropped off in Aug–Sep 2026. The full history begins in Nov 2017 and has about 3,057 commits.",
+   "evidence": "git rev-list --count --since='2025-09-16' HEAD; git log --format=%ad --date=format:%Y-%m",
+   "weight": 2
+  },
+  {
+   "id": "F2",
+   "fact": "Ignoring go.mod/go.sum, the top code hotspot is internal/reader/sanitizer/sanitizer.go with about 34 commits in 12 months. Next are internal/googlereader/handler.go (~25), internal/database/migrations.go (~20), and internal/storage/entry_query_builder.go and sanitizer_test.go (~16 each).",
+   "evidence": "internal/reader/sanitizer/sanitizer.go:1",
+   "weight": 3
+  },
+  {
+   "id": "F3",
+   "fact": "go.mod (~74) and go.sum (~71) are the most frequently changed files overall. They form the strongest co-change pair (~70 commits together), driven almost entirely by dependabot dependency bumps (~89 'build(deps)' commits).",
+   "evidence": "go.mod:1",
+   "weight": 3
+  },
+  {
+   "id": "F4",
+   "fact": "Maintainer Frédéric Guillot (fguillot) dominates. His three identities together (fguillot noreply ~119, f@miniflux.net ~65, 'Fred' ~26) make about 210 commits in the last year. He is also the all-time top contributor with ~1,338+ commits.",
+   "evidence": "git shortlog -sne --since='2025-09-16' HEAD",
+   "weight": 3
+  },
+  {
+   "id": "F5",
+   "fact": "jvoisin (Julien Voisin) is the second-largest human contributor, with ~120 commits in the last year across two identities. He leads the sanitizer area (~23 vs Guillot ~16) and slightly leads storage (~20 vs ~19). Dependabot (~89) and gudvinr (~24) are the next-largest contributors.",
+   "evidence": "internal/reader/sanitizer/sanitizer.go:1",
+   "weight": 2
+  },
+  {
+   "id": "F6",
+   "fact": "Area ownership differs. Guillot dominates internal/ui (~50 of the touching commits), internal/api (~25) and internal/googlereader (~19). By directory, internal/ui, internal/locale and internal/reader are the most-touched areas.",
+   "evidence": "internal/googlereader/handler.go:1",
+   "weight": 2
+  },
+  {
+   "id": "F7",
+   "fact": "Commits follow Conventional Commits almost universally. The type mix is roughly fix ~128, refactor ~112, build ~90, feat ~79 and perf ~58, so the year is maintenance, refactoring and performance work rather than new features. The most frequent scopes are deps, sanitizer, storage and ui.",
+   "evidence": "git log --format=%s --since='2025-09-16'",
+   "weight": 2
+  },
+  {
+   "id": "F8",
+   "fact": "There is a strong security-hardening theme. Examples: Google Reader API auth (HMAC-SHA256 tokens, constant-time comparison, rejecting tokens when no password is set), OAuth2/OIDC fixes (verifying ID token signatures, clearing state), WebAuthn requiring discoverable passkeys, timing-safe username and metrics checks, and enforcing DISABLE_LOCAL_AUTH on the API.",
+   "evidence": "internal/googlereader/handler.go:1",
+   "weight": 2
+  },
+  {
+   "id": "F9",
+   "fact": "The sanitizer churn consists mainly of performance and refactor work by jvoisin (e.g. a twofold speedup, removing the maxDepth limit, using io.MultiReader). It also includes security fixes such as rejecting non-web schemes in iframe sources and stripping the inner elements of blocked iframes. The sanitizer and its test file co-change often (~12 commits).",
+   "evidence": "internal/reader/sanitizer/sanitizer.go:1",
+   "weight": 2
+  },
+  {
+   "id": "F10",
+   "fact": "Other notable co-change pairs are source files with their tests: urllib/url.go with url_test.go (~9), config/options.go with options_parsing_test.go (~9) and with the miniflux.1 man page (~6), and http/response/builder.go with builder_test.go (~7). The release CI workflows (debian_packages.yml, rpm_packages.yml, docker.yml, build_binaries.yml) also change together (~8–9).",
+   "evidence": "internal/config/options.go:1",
+   "weight": 1
+  },
+  {
+   "id": "F11",
+   "fact": "Locale translation JSON files (internal/locale/translations/*.json, ~13–16 commits each) change together across all languages, because each new UI string touches every translation file. pl_PL.json is the most-edited translation (~16).",
+   "evidence": "internal/locale/translations/pl_PL.json:1",
+   "weight": 1
+  },
+  {
+   "id": "F12",
+   "fact": "Releases are frequent, with roughly monthly 2.2.x tags moving to the 2.3 line (v2.3.0 on 2026-05-12, latest v2.3.3 on 2026-07-22). Database migrations keep growing (migrations.go, ~20 commits), with index cleanups and SHA-256 enclosure hashing.",
+   "evidence": "internal/database/migrations.go:1",
+   "weight": 1
+  }
+ ],
+ "common_errors": [
+  "Treating 'Frédéric Guillot', 'Fred' and the noreply identity as different people, which undercounts the maintainer's dominance",
+  "Reporting go.mod/go.sum as the main code hotspot without noting the churn comes from dependabot dependency bumps",
+  "Claiming the sanitizer churn is mainly new feature work rather than performance, refactor and security hardening",
+  "Saying the project is a young or fast-growing codebase; history begins in 2017, and recent work is mostly maintenance",
+  "Naming internal/ui/ui.go or the template files as the top single-file hotspot over sanitizer.go",
+  "Attributing storage or sanitizer ownership solely to Guillot, when jvoisin leads or matches there",
+  "Claiming a significant share of AI-generated commits or AI tool configs without evidence",
+  "Using the wall-clock date (Oct 2026) instead of the newest commit date, which shifts the 12-month window and the counts"
+ ]
+}

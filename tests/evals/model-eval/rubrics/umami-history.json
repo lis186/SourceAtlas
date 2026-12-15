@@ -1,0 +1,87 @@
+{
+ "facts": [
+  {
+   "id": "F1",
+   "fact": "The analysis window runs from about 2025-09-16 to 2026-09-16, because the newest commit (the v3.4.0 release merge) is dated 2026-09-16. The window holds about 1,578 commits in total, or about 1,222 if merge commits are excluded. Activity peaked in February–May 2026, at roughly 118–140 non-merge commits per month.",
+   "evidence": "git log --since=2025-09-16 --no-merges --oneline | wc -l (1222); git log -1 --date=iso (2026-09-16)",
+   "weight": 2
+  },
+  {
+   "id": "F2",
+   "fact": "The files that changed most are dependency manifests: pnpm-lock.yaml is in about 149 non-merge commits and package.json in about 131. A good answer either says this is dependency or release churn, or filters these files out to find the code hotspots.",
+   "evidence": "git log --no-merges --since=2025-09-16 --name-only --format= | sort | uniq -c | sort -rn",
+   "weight": 3
+  },
+  {
+   "id": "F3",
+   "fact": "The top source-code hotspots are: src/components/messages.ts (~55 commits), the English locale public/intl/messages/en-US.json (~49), and then a group at about 35–39 commits each: src/lib/constants.ts, prisma/schema.prisma, Dockerfile, src/lib/prisma.ts, src/lib/types.ts and src/app/(main)/SideNav.tsx. next.config.ts (~34) and src/lib/clickhouse.ts (~31) follow close behind.",
+   "evidence": "src/components/messages.ts:1; src/lib/prisma.ts:1; prisma/schema.prisma:1",
+   "weight": 3
+  },
+  {
+   "id": "F4",
+   "fact": "Aside from the package.json/pnpm-lock.yaml pair (about 98 shared commits), the strongest code-level co-change pair is src/lib/clickhouse.ts with src/lib/prisma.ts, at about 20 shared commits (roughly 65% of the smaller file's changes). These are the two parallel query-helper layers for ClickHouse and Postgres. The link shows up in the code itself: the timezone/date SQL handling in clickhouse.ts says it matches prisma.ts's getDateSQL convention.",
+   "evidence": "src/lib/clickhouse.ts:22; src/lib/prisma.ts:97",
+   "weight": 3
+  },
+  {
+   "id": "F5",
+   "fact": "The heatmap feature is a tightly coupled new hotspot. Heatmap.tsx was created on 2026-04-27 and has about 32 commits in the window. It co-changes with Heatmap.module.css about 20 times (~87%) and with src/queries/sql/heatmap/getHeatmap.ts about 12 times.",
+   "evidence": "src/app/(main)/websites/[websiteId]/(reports)/heatmaps/Heatmap.tsx:1",
+   "weight": 2
+  },
+  {
+   "id": "F6",
+   "fact": "Parallel query files in src/queries/sql change together. For example, getChannelMetrics.ts and getChannelExpandedMetrics.ts share about 11 commits (~85%). The *ExpandedMetrics variants for channel, pageview, session and event also co-change with each other, and getWebsiteEvents.ts always changes together with its test file.",
+   "evidence": "src/queries/sql/getChannelMetrics.ts:1; src/queries/sql/getChannelExpandedMetrics.ts:1",
+   "weight": 2
+  },
+  {
+   "id": "F7",
+   "fact": "Knowledge is concentrated in two people. Mike Cao commits under three emails (mike@umami.is, mike@mikecao.com, moocao@gmail.com) and has about 479 non-merge commits (about 753 counting merges). Francis Cao has about 464 non-merge commits. The next contributors are far behind: Rudy B. (~49) and Nirator (~29). The two leads together account for more than 75% of non-merge commits, which is a bus-factor risk.",
+   "evidence": "git shortlog -sne --no-merges --since=2025-09-16 HEAD",
+   "weight": 3
+  },
+  {
+   "id": "F8",
+   "fact": "Ownership by area: Francis Cao leads on data and backend work. That covers src/queries (about 156 of 224 commits), prisma/ (30 of 47), db/clickhouse (19 of 22), and src/lib and src/app/api, where Francis is slightly ahead of Mike. Mike Cao leads on UI, CI and new features: src/components, src/app/(main), src/app/share, .github/workflows (30 of 42), boards (BoardComponentSelect.tsx 20 of 23), and the session recorder src/recorder.",
+   "evidence": "src/queries/sql/index.ts:1; .github/workflows/cd.yml:1; src/recorder/index.js:1",
+   "weight": 2
+  },
+  {
+   "id": "F9",
+   "fact": "Translations are a notable contributor area. Nirator made about 29 commits, all touching public/intl, and is about level with Francis Cao (~30) as a top contributor there. Many locale JSON files (fr-FR, de-DE, es-ES, zh-CN, etc.) each show about 20–29 changes.",
+   "evidence": "public/intl/messages/en-US.json:1",
+   "weight": 1
+  },
+  {
+   "id": "F10",
+   "fact": "Schema and migration churn is a risk. The window added many Prisma migrations (share, boards, performance, session replay/recording, heatmap, session link, 2FA, annotation, API key) and ClickHouse migrations 09–14. Some migrations were added and later renumbered or renamed (numbered duplicates like 15_add_share/15_boards and 20_add_heatmap/20_add_2fa were later resequenced). 27_add_oauth and 28_remove_oauth were both added and neither exists in the current directory. Schema changes have to be kept consistent across both backends.",
+   "evidence": "prisma/migrations/26_add_api_key; db/clickhouse/migrations/14_add_performance_projections.sql",
+   "weight": 2
+  },
+  {
+   "id": "F11",
+   "fact": "There were frequent releases across a major version: v3.0.0 on 2025-11-06, then v3.0.1–v3.0.3, v3.1.0 (2026-04-16), v3.2.0, v3.3.0, v3.3.1, and v3.4.0 on 2026-09-16. Dockerfile (~39) and .github/workflows/cd.yml (~24) are hotspots because of this release and build churn.",
+   "evidence": "Dockerfile:1; .github/workflows/cd.yml:1",
+   "weight": 1
+  },
+  {
+   "id": "F12",
+   "fact": "A risk worth naming: the data ingestion endpoint src/app/api/send/route.ts is a hotspot with about 23 commits. messages.ts is a central i18n key registry that co-changes with src/lib/types.ts, hooks/index.ts and schema.prisma, which makes it a merge-conflict and coupling point.",
+   "evidence": "src/app/api/send/route.ts:1; src/components/messages.ts:1",
+   "weight": 1
+  }
+ ],
+ "common_errors": [
+  "Treating 'Mike Cao' as three separate contributors, or saying Francis Cao is clearly the single top contributor without merging Mike's three email identities",
+  "Using the current wall-clock date instead of the newest commit date (2026-09-16), and so reporting an empty or truncated 12-month window",
+  "Presenting pnpm-lock.yaml/package.json as the main 'code' hotspots without saying they are dependency churn",
+  "Claiming the tracker (src/tracker) is a major hotspot, when it had only about 25 commits touching it in the window",
+  "Saying there is no coupling between the Postgres and ClickHouse layers, or missing the clickhouse.ts/prisma.ts pair",
+  "Counting merge commits as file changes, which inflates numbers, or giving invented commit counts not backed by git log",
+  "Describing heatmaps, boards or the session recorder as legacy or stable code, when they were created in 2026 (Feb–Apr) and are among the fastest-churning areas",
+  "Claiming dependabot or outside contributors own a major area; outside contributors are each under about 50 commits",
+  "Listing duplicate migration numbers (e.g., two 15_* or 20_* dirs) as a current state; they have since been renumbered, so no duplicates exist in the current tree"
+ ]
+}

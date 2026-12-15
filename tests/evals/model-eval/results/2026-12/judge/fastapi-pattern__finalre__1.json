@@ -1,0 +1,21 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 1,
+  "F4": 1,
+  "F5": 1,
+  "F6": 1,
+  "F7": 0.5,
+  "F8": 1,
+  "F9": 0.5,
+  "F10": 0,
+  "F11": 0.5,
+  "F12": 1
+ },
+ "errors": [],
+ "extra_value": "Points beyond the rubric, all checked against the code: the unused `async_exit_stack` parameter kept for monkey-patchers (utils.py:595-597); the tuple of special injected types such as Request and BackgroundTasks, and where to extend it; the scope-aware cache key in `_uses_scopes`; the pyproject lint and coverage exceptions for docs_src dependency examples; and a concrete checklist for adding a new `Depends` option to the engine.",
+ "usefulness": 8,
+ "coverage": 0.86,
+ "judge_cost": 0.31167700000000004
+}

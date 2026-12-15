@@ -1,0 +1,89 @@
+{
+ "facts": [
+  {
+   "id": "F1",
+   "fact": "All refresh triggers converge on a single function, RefreshFeed(store, userID, feedID, forceRefresh) in internal/reader/handler/handler.go. It is called from four places: the background worker (worker.go:47), the web UI single-feed handler (ui/feed_refresh.go:21), the REST API single-feed handler (api/feed_handlers.go:82), and the one-shot CLI `-refresh-feeds` batch (cli/refresh_feeds.go:55).",
+   "evidence": "internal/reader/handler/handler.go:204",
+   "weight": 3
+  },
+  {
+   "id": "F2",
+   "fact": "Background path: daemon startup creates a worker pool with NewPool (cli/daemon.go:33) and calls runScheduler. feedScheduler loops on time.Tick(PollingFrequency). Each tick it builds a job batch with store.NewBatchBuilder() (batch size, parsing-error limit, no disabled feeds, next_check_at expired, per-host limit), calls FetchJobs, and passes the jobs to pool.Push. Each worker goroutine in worker.Run reads jobs from the channel and calls RefreshFeed with forceRefresh=false.",
+   "evidence": "internal/cli/scheduler.go:33",
+   "weight": 3
+  },
+  {
+   "id": "F3",
+   "fact": "FetchJobs runs `SELECT id, user_id, feed_url FROM feeds` with the WHERE conditions added by the builder (e.g. parsing_error_count < limit, next_check_at < now(), disabled IS false), ORDER BY next_check_at ASC, plus an optional LIMIT. The per-host cap is applied in Go after the query: rows are skipped once a hostname has reached limitPerHost.",
+   "evidence": "internal/storage/batch.go:75",
+   "weight": 2
+  },
+  {
+   "id": "F4",
+   "fact": "RefreshFeed first loads the feed with store.FeedByID. A database error returns error.database_error, and a nil feed returns ErrFeedNotFound. If the entry-frequency scheduler is configured, it also reads WeeklyFeedEntryCount. It then calls CheckedNow and ScheduleNextCheck to set checked_at and next_check_at before fetching.",
+   "evidence": "internal/reader/handler/handler.go:211",
+   "weight": 2
+  },
+  {
+   "id": "F5",
+   "fact": "Network boundary: RefreshFeed builds a fetcher.RequestBuilder with the feed's credentials, user agent, cookie, timeout, proxy rotator or proxy URLs, TLS and HTTP/2 options. Unless the HTTP cache is ignored or the refresh is forced, it also sends the stored ETag/Last-Modified as conditional headers. ExecuteRequest performs the HTTP GET via client.Do, and its result is wrapped in NewResponseHandler.",
+   "evidence": "internal/reader/handler/handler.go:232-251",
+   "weight": 3
+  },
+  {
+   "id": "F6",
+   "fact": "Fetch error handling: on HTTP 429, RefreshFeed reschedules next_check_at using the Retry-After delay, but the response is still treated as an error. responseHandler.LocalizedError() maps client, TLS, network and timeout errors, Cloudflare challenges, and 4xx/5xx statuses to localized errors. RefreshFeed then returns via getTranslatedLocalizedError, which translates the message into the user's language, increments parsing_error_count (WithTranslatedErrorMessage), and saves it with store.UpdateFeedError.",
+   "evidence": "internal/reader/handler/handler.go:254-274",
+   "weight": 3
+  },
+  {
+   "id": "F7",
+   "fact": "Other error branches: if another feed of the same user already has the response's effective (post-redirect) URL, RefreshFeed returns ErrDuplicatedFeed (checked with AnotherFeedURLExists). A body-read failure (too large, empty, or read error) returns directly without recording the feed error. A parse failure returns error.unable_to_parse_feed, or error.feed_format_not_detected, and is recorded through getTranslatedLocalizedError.",
+   "evidence": "internal/reader/handler/handler.go:276-302",
+   "weight": 2
+  },
+  {
+   "id": "F8",
+   "fact": "Modified vs not-modified branch: the feed is treated as modified if the cache is ignored or IsModified returns true. IsModified is false on a 304, otherwise compares the ETag, then Last-Modified. For a modified feed, RefreshFeed reads the body (size-capped by HTTPClientMaxBodySize) and calls parser.ParseFeed, which detects the format (Atom/RSS/JSON/RDF). It then reschedules using the maximum of the feed TTL, Cache-Control max-age and Expires. For a not-modified feed, it only updates the stored Last-Modified header.",
+   "evidence": "internal/reader/handler/handler.go:281",
+   "weight": 2
+  },
+  {
+   "id": "F9",
+   "fact": "processor.ProcessFeedEntries runs on the parsed entries, oldest first. It applies block/keep filter rules, strips tracking parameters, and rewrites URLs. For feeds with the crawler enabled, it scrapes new entries (or all entries on a force refresh) over the network. It also sanitizes content and computes reading time. It has no return value, so its failures do not abort the refresh.",
+   "evidence": "internal/reader/processor/processor.go:27",
+   "weight": 2
+  },
+  {
+   "id": "F10",
+   "fact": "Database boundary for entries: store.RefreshFeedEntries opens a separate transaction for each entry. It checks whether the entry exists (entryExists by hash), updates existing entries only when updateExistingEntries is true, and inserts new ones with createEntry. Tombstoned (archived) entries are silently skipped. The function returns only the newly created entries. updateExistingEntries = forceRefresh || (!Crawler && !IgnoreEntryUpdates).",
+   "evidence": "internal/storage/entry.go:320",
+   "weight": 3
+  },
+  {
+   "id": "F11",
+   "fact": "After the entries are stored, integrations are loaded with store.Integration. If there are new entries, integration.PushEntries runs asynchronously in a goroutine; if loading integrations fails, the error is logged and the refresh continues. The feed icon is created if missing, or updated on a force refresh. Finally ResetErrorCounter clears parsing_error_count and parsing_error_msg, and store.UpdateFeed saves the feed row (ETag, Last-Modified, next_check_at, etc.). A DB error there is also recorded through getTranslatedLocalizedError.",
+   "evidence": "internal/reader/handler/handler.go:339-378",
+   "weight": 2
+  },
+  {
+   "id": "F12",
+   "fact": "Caller-side handling differs. The worker only records a success/error duration metric (BackgroundFeedRefreshDuration) and does not log the error. The UI handler logs a warning and always redirects to /feed/{id}/entries; it is the only path that can pass forceRefresh from a query parameter. The API checks FeedExists first (404 if the feed is missing) and returns 500 JSON on error or 204 on success. The 'refresh all' endpoints (POST /feeds/refresh, PUT /v1/feeds/refresh) do not call RefreshFeed directly; they build a batch and call pool.Push.",
+   "evidence": "internal/worker/worker.go:47",
+   "weight": 2
+  }
+ ],
+ "common_errors": [
+  "Claiming the scheduler or the refresh-all endpoints call RefreshFeed directly or synchronously, rather than queuing jobs through worker.Pool.Push onto a channel consumed by worker goroutines",
+  "Claiming a 304 Not Modified response returns early without writing to the database (UpdateFeed still runs, the error counter is reset, and next_check_at is saved)",
+  "Claiming a 429 rate-limited response is handled silently as success (it reschedules using Retry-After but still returns an error through LocalizedError and increments parsing_error_count)",
+  "Claiming all entries are inserted or updated in a single transaction (RefreshFeedEntries opens one transaction per entry)",
+  "Claiming refresh deletes entries that no longer appear in the feed (removal is handled by separate cleanup/archive tasks, not RefreshFeedEntries)",
+  "Claiming integrations are pushed synchronously or that an integration failure aborts the refresh (PushEntries runs in a goroutine; an Integration lookup error is only logged)",
+  "Claiming the API single-feed refresh supports forceRefresh (it always passes false; only the UI handler reads a forceRefresh query param)",
+  "Claiming feeds are automatically disabled after repeated errors (parsing_error_count is only incremented; the batch builder's WithErrorLimit excludes feeds at or above the limit)",
+  "Claiming the database is SQLite or file-based storage (miniflux uses PostgreSQL via database/sql; there is no separate blob storage in this flow)",
+  "Claiming ProcessFeedEntries returns an error that aborts the refresh (it has no return value and just logs and returns on a user lookup failure)",
+  "Claiming the body-read failure path records the error on the feed (it returns the localized error directly without calling getTranslatedLocalizedError/UpdateFeedError)"
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 1,
+  "F4": 1,
+  "F5": 1,
+  "F6": 1,
+  "F7": 1,
+  "F8": 1,
+  "F9": 0,
+  "F10": 1,
+  "F11": 1,
+  "F12": 1
+ },
+ "errors": [
+  {
+   "claim": "IncEx is re-exported from the 'private' pydantic.main module",
+   "why": "pydantic.main is a public module, not an _internal one. Calling it private overstates the fragility (minor mischaracterization)."
+  }
+ ],
+ "extra_value": "It notes that lenient_issubclass/WithArgsTypes were copied from pydantic internals, that the fallback EmailStr carries a dead v1 __get_validators__ hook, that the hand-copied _Attrs list can silently drop new FieldInfo attributes, that _internal GetJsonSchemaHandler could be swapped for the public pydantic.GetJsonSchemaHandler already used in datastructures.py, and it lists a test version gate. All are verified and useful for upgrade planning.",
+ "usefulness": 9,
+ "coverage": 0.926,
+ "judge_cost": 0.3668192
+}

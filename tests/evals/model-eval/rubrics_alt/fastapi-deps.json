@@ -1,0 +1,85 @@
+{
+ "facts": [
+  {
+   "id": "F1",
+   "fact": "FastAPI requires Pydantic v2 only (dependency pydantic>=2.9.0); Pydantic v1 support has been dropped, and using pydantic.v1 models raises PydanticV1NotSupportedError/'no longer supported' errors (e.g. in create_model_field and jsonable_encoder).",
+   "evidence": "pyproject.toml:46; fastapi/utils.py:66-70; fastapi/encoders.py:341-343",
+   "weight": 3
+  },
+  {
+   "id": "F2",
+   "fact": "Pydantic integration is centralized in the fastapi/_compat package: shared.py (version detection via PYDANTIC_VERSION_MINOR_TUPLE, annotation helpers like field_annotation_is_scalar/sequence, lenient_issubclass, v1-detection) and v2.py (the actual Pydantic v2 adapter), re-exported via _compat/__init__.py.",
+   "evidence": "fastapi/_compat/__init__.py:1-40; fastapi/_compat/shared.py:31",
+   "weight": 3
+  },
+  {
+   "id": "F3",
+   "fact": "FastAPI wraps each parameter/response type in its own ModelField class (a dataclass in _compat/v2.py, not pydantic's own), which builds a pydantic TypeAdapter from Annotated[annotation, *metadata, Field(...)] in __post_init__.",
+   "evidence": "fastapi/_compat/v2.py:114-166",
+   "weight": 3
+  },
+  {
+   "id": "F4",
+   "fact": "Validation goes through ModelField.validate, which calls TypeAdapter.validate_python(value, from_attributes=True) and converts pydantic ValidationError into error dicts with a location prefix (loc), later raised as RequestValidationError/ResponseValidationError.",
+   "evidence": "fastapi/_compat/v2.py:169-188; fastapi/routing.py:317-327",
+   "weight": 3
+  },
+  {
+   "id": "F5",
+   "fact": "Response models are validated then serialized via ModelField.serialize (TypeAdapter.dump_python) or ModelField.serialize_json (TypeAdapter.dump_json); serialize_response uses the dump_json fast path (Rust-side JSON bytes) when a response_model field exists and no custom response_class was set, honoring include/exclude/by_alias/exclude_unset/exclude_defaults/exclude_none.",
+   "evidence": "fastapi/routing.py:301-338; fastapi/routing.py:719-747; fastapi/_compat/v2.py:190-240",
+   "weight": 3
+  },
+  {
+   "id": "F6",
+   "fact": "Parameter declaration classes Param (Path/Query/Header/Cookie) and Body (Form/File) in fastapi/params.py subclass pydantic.fields.FieldInfo, so Query()/Body() etc. carry pydantic field constraints and metadata.",
+   "evidence": "fastapi/params.py:10; fastapi/params.py:26; fastapi/params.py:469",
+   "weight": 3
+  },
+  {
+   "id": "F7",
+   "fact": "create_model_field in fastapi/utils.py is the factory that builds ModelFields from a type (with FieldInfo), converting PydanticSchemaGenerationError into a FastAPIError for invalid types; it is used for response_model / stream item fields in routing.",
+   "evidence": "fastapi/utils.py:58-77; fastapi/routing.py:1108-1117",
+   "weight": 2
+  },
+  {
+   "id": "F8",
+   "fact": "When multiple body parameters must be embedded, FastAPI dynamically creates a combined pydantic model 'Body_<name>' via pydantic.create_model (create_body_model) for schema generation; a single BaseModel used for query/header/cookie/form params is flattened into its fields via get_cached_model_fields (lru_cached iteration over model.model_fields).",
+   "evidence": "fastapi/dependencies/utils.py:1002-1020; fastapi/_compat/v2.py:387-417; fastapi/dependencies/utils.py:157-166",
+   "weight": 2
+  },
+  {
+   "id": "F9",
+   "fact": "OpenAPI JSON Schemas are produced with a subclass of pydantic's GenerateJsonSchema via get_definitions, calling generate_definitions on each field's TypeAdapter core_schema in 'validation' or 'serialization' mode (separate_input_output_schemas), with REF_TEMPLATE refs and description truncation at '\\f'.",
+   "evidence": "fastapi/_compat/v2.py:57-68; fastapi/_compat/v2.py:285-346; fastapi/openapi/utils.py:623",
+   "weight": 3
+  },
+  {
+   "id": "F10",
+   "fact": "The OpenAPI document itself is modeled with pydantic BaseModels in fastapi/openapi/models.py (BaseModelWithConfig with extra='allow', Info, Schema, Operation, OpenAPI, etc.), and get_openapi builds OpenAPI(**output) then dumps it with jsonable_encoder(by_alias=True, exclude_none=True).",
+   "evidence": "fastapi/openapi/models.py:57-58; fastapi/openapi/utils.py:679",
+   "weight": 2
+  },
+  {
+   "id": "F11",
+   "fact": "jsonable_encoder handles pydantic objects specially: BaseModel instances via model_dump(mode='json', ...), plus pydantic types like SecretStr/SecretBytes, AnyUrl, NameEmail, Color, and PydanticUndefinedType.",
+   "evidence": "fastapi/encoders.py:24-36; fastapi/encoders.py:243-250",
+   "weight": 2
+  },
+  {
+   "id": "F12",
+   "fact": "FastAPI uses pydantic_core's PydanticUndefined as its Undefined/RequiredParam sentinel and contains version-specific workarounds (e.g. suppressing UnsupportedFieldAttributeWarning for Pydantic >=2.12, a local asdict() for FieldInfo pending min version 2.12.3).",
+   "evidence": "fastapi/_compat/v2.py:33-40; fastapi/_compat/v2.py:141-160",
+   "weight": 1
+  }
+ ],
+ "common_errors": [
+  "Claiming FastAPI still supports both Pydantic v1 and v2 side-by-side (or that it branches on PYDANTIC_V2 at runtime) — v1 support has been removed; only detection to raise errors remains",
+  "Saying FastAPI uses pydantic's own ModelField/BaseModel.__fields__ (v1 API) for validation instead of its own ModelField wrapper around TypeAdapter",
+  "Claiming the request body is validated by the generated Body_<name> combined model — that model is only for schema/form detection; each body param is validated individually",
+  "Stating that responses are always serialized via jsonable_encoder + json.dumps, missing the TypeAdapter.dump_json fast path",
+  "Claiming Query/Path/Body are plain functions unrelated to pydantic, rather than returning FieldInfo subclasses from fastapi/params.py",
+  "Saying OpenAPI schemas are generated by calling Model.model_json_schema() per model rather than GenerateJsonSchema.generate_definitions over TypeAdapter core schemas",
+  "Asserting pydantic-settings is a core runtime dependency (it is only an optional extra)"
+ ]
+}

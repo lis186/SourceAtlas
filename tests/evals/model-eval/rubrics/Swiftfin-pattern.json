@@ -1,0 +1,87 @@
+{
+ "facts": [
+  {
+   "id": "F1",
+   "fact": "All view models inherit from a shared base class `ViewModel` in Shared/ViewModels/ViewModel.swift. It is a `@MainActor` `ObservableObject` that gives subclasses a `logger` (Logger.swiftfin()), an injected optional `userSession` (FactoryKit `@Injected(\\.currentUserSession)`) and a `cancellables` set.",
+   "evidence": "Shared/ViewModels/ViewModel.swift:16-25",
+   "weight": 3
+  },
+  {
+   "id": "F2",
+   "fact": "The base ViewModel provides authenticated helpers: `requireUserSession()`, which throws `UserSessionError.missingCurrentSession` when no user is signed in; the throwing computed properties `authenticatedClient`, `authenticatedServer` and `authenticatedUser`; and `send(_:)` overloads that run a JellyfinAPI `Request` through the authenticated client. Subclasses call `send(Paths.xxx)` and do not build their own client.",
+   "evidence": "Shared/ViewModels/ViewModel.swift:36-69",
+   "weight": 3
+  },
+  {
+   "id": "F3",
+   "fact": "In the base init, ViewModel subscribes to `Notifications[.didChangeServerConnection]` and resets the scoped `userSession` injection (`$userSession.resolve(reset: .scope)`). Because of this, subclasses with a custom init must call `super.init()` after setting their stored properties.",
+   "evidence": "Shared/ViewModels/ViewModel.swift:27-34",
+   "weight": 2
+  },
+  {
+   "id": "F4",
+   "fact": "Stateful view models are annotated with `@MainActor @Stateful`. The macro comes from the external StatefulMacro package (github.com/LePips/StatefulMacro, pbxproj). The package is re-exported app-wide through `@_exported import StatefulMacros` in Shared/Objects/Utilities.swift, and it is not part of the in-repo SwiftfinMacros package.",
+   "evidence": "Shared/Objects/Utilities.swift:13",
+   "weight": 3
+  },
+  {
+   "id": "F5",
+   "fact": "A @Stateful view model declares nested enums. `Action` is marked `@CasePathable` and has a computed `var transition: Transition`. `State` holds the foreground states (often initial/refreshing/error). `BackgroundState` is optional and covers background activity such as updating. `Event` is optional and covers one-shot notifications. APIKeysViewModel is a canonical example.",
+   "evidence": "Shared/ViewModels/AdminDashboard/APIKeysViewModel.swift:13-46",
+   "weight": 3
+  },
+  {
+   "id": "F6",
+   "fact": "Transitions are expressed with `.to(state, then: nextState)` for example `.to(.refreshing, then: .initial)`, `.loop(state)`, `.background(bgState)` and `.none`. Background transitions are used for mutations such as create/delete/update, so the foreground content stays visible.",
+   "evidence": "Shared/ViewModels/AdminDashboard/APIKeysViewModel.swift:24-31",
+   "weight": 2
+  },
+  {
+   "id": "F7",
+   "fact": "Each action is implemented by a private, usually underscore-prefixed method marked `@Function(\\Action.Cases.<case>)`, for example `@Function(\\Action.Cases.refresh) private func _refresh() async throws`. The action's associated values arrive as positional parameters. The macro generates public methods (such as `viewModel.refresh()` and `viewModel.create(name:)`) that the view calls, and these can also be awaited (`await viewModel.refresh()`).",
+   "evidence": "Shared/ViewModels/AdminDashboard/APIKeysViewModel.swift:51-75",
+   "weight": 3
+  },
+  {
+   "id": "F8",
+   "fact": "Errors are handled by throwing, typically `ErrorMessage(L10n.xxx)` after logging with `logger.error`. The macro exposes `viewModel.error`, `viewModel.state`, `viewModel.background` and an `events` publisher. Views switch on `state`, show `ErrorView` for `.error`, check `background.is(.updating)`, subscribe with `.onReceive(viewModel.events)` and bind `.errorMessage($viewModel.error)`. The view model sends events with `events.send(.createdKey)`.",
+   "evidence": "Swiftfin/Views/AdminDashboardView/APIKeyView/APIKeysView.swift:50-109",
+   "weight": 3
+  },
+  {
+   "id": "F9",
+   "fact": "Views own their view model with `@StateObject private var viewModel = XViewModel()` and trigger the initial load in `.onFirstAppear { viewModel.refresh() }` and `.refreshable`. View models that need input take it in their init, for example `SessionViewModel(session:)` and `ItemEditorViewModel(item:)`.",
+   "evidence": "Swiftfin/Views/AdminDashboardView/APIKeyView/APIKeysView.swift:22-23",
+   "weight": 2
+  },
+  {
+   "id": "F10",
+   "fact": "The repo has no unit tests for view models. The only test target covers the SwiftfinMacros package (OptionSet/DefaultDecodable, Swift Testing), and the Xcode project has just the two application targets (iOS and tvOS). Verification is manual, in the Simulator or on a device, as described in Documentation/contributing.md.",
+   "evidence": "SwiftfinMacros/Tests/SwiftfinMacrosTests/OptionSetTests.swift:11",
+   "weight": 2
+  },
+  {
+   "id": "F11",
+   "fact": "Not every view model uses the full pattern. LocalUserSecurityViewModel is a plain ViewModel subclass with synchronous throwing methods and no @Stateful. ConnectToServerViewModel is @Stateful but conforms directly to ObservableObject instead of subclassing ViewModel, because it runs before a user session exists, so it declares its own logger and cancellables. Its `.cancel` action has a transition but no @Function body.",
+   "evidence": "Shared/ViewModels/ConnectToServerViewModel.swift:18-54",
+   "weight": 2
+  },
+  {
+   "id": "F12",
+   "fact": "View models go in Shared/ViewModels, grouped by feature subfolder, for example AdminDashboard/ and ItemAdministration/. Shared is a file-system-synchronized group compiled into both apps, and admin-only view models are excluded from the tvOS target through membershipExceptions in project.pbxproj.",
+   "evidence": "Swiftfin.xcodeproj/project.pbxproj:188-207",
+   "weight": 1
+  }
+ ],
+ "common_errors": [
+  "Claiming @Stateful/@Function are defined in the repo's SwiftfinMacros package; that package only has DefaultDecodable and OptionSet macros.",
+  "Recommending subclassing BaseFetchViewModel as the established pattern; it exists but no class subclasses it, and its getValue() is a fatalError stub.",
+  "Claiming there are XCTest/unit tests for view models, or describing a mocking/DI test harness for them.",
+  "Saying view models create their own JellyfinClient from the user session, instead of using the base class's send()/authenticatedClient (only pre-auth ConnectToServerViewModel builds its own client).",
+  "Describing a hand-written `send(_ action:)` / `respond(to:)` switch-based state machine with manually managed Task properties and @Published state; that is the older Stateful protocol style, and the current code uses the macro-generated action methods.",
+  "Saying the @Function action methods are public and called directly by views; they are private underscore-prefixed implementations, and views call the macro-generated methods.",
+  "Claiming view models use the @Observable/Observation framework rather than ObservableObject + @Published.",
+  "Stating that views hold view models with @ObservedObject as the default ownership pattern instead of @StateObject.",
+  "Saying new view model files must be manually added to the Xcode project's build phases (Shared is a synchronized folder group)."
+ ]
+}

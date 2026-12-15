@@ -1,0 +1,86 @@
+{
+ "facts": [
+  {
+   "id": "F1",
+   "fact": "UserSession is a small final class that holds immutable `server: ServerState` and `user: UserState`, a lazily created `client: JellyfinClient` built from `server.effectiveServerURL` and `user.accessToken`, and two lazy services (`serverConnectionManager` and `serverSocketManager`). It exposes the lifecycle methods willStart/didStart/willStop, and willStop runs the services in reverse order.",
+   "evidence": "Shared/Services/UserSession/UserSession.swift:13-65",
+   "weight": 3
+  },
+  {
+   "id": "F2",
+   "fact": "The `UserSessionService` protocol (@MainActor, with willStart(userSession:) async, didStart, and willStop, all having default no-op implementations) takes UserSession as a parameter. ServerConnectionManager and ServerSocketManager conform to it and keep a `weak var userSession`, so changing the lifecycle signature or the session's ownership affects both.",
+   "evidence": "Shared/Services/UserSession/UserSessionService.swift:10-21; Shared/Services/ServerConnectionManager.swift:62,251-266; Shared/Services/ServerSocketManager.swift:47,208-221",
+   "weight": 3
+  },
+  {
+   "id": "F3",
+   "fact": "UserSessionManager is the only place that constructs UserSession, in resolveStoredSession() from Defaults[.lastSignedInUserID] and StoredValues users/servers. It publishes it as `currentSession`. updateCurrentSession orders the steps as: previous willStop, then new willStart, then assign, then reset the Container.currentUserSession cache, then reset mediaPlayerManager if the server/user id changed, then set state, then new didStart.",
+   "evidence": "Shared/Services/UserSession/UserSessionManager.swift:303-342",
+   "weight": 3
+  },
+  {
+   "id": "F4",
+   "fact": "The DI entry point is the FactoryKit `Container.currentUserSession` factory (a `.cached` Factory<UserSession?> that reads userSessionManager().currentSession). Many sites consume it through @Injected(\\.currentUserSession) or `Container.shared.currentUserSession()`, so a stale cache or a missed reset() affects all of them.",
+   "evidence": "Shared/Services/UserSession/UserSessionManager.swift:24-27,310",
+   "weight": 3
+  },
+  {
+   "id": "F5",
+   "fact": "The base `ViewModel` class injects `userSession: UserSession?` and provides requireUserSession() (which throws UserSessionError.missingCurrentSession), authenticatedClient/Server/User, and send(). Because of this, every ViewModel subclass (about 39 files, including MediaPlayerManager) is an indirect dependent. ViewModel re-resolves the session on .didChangeServerConnection.",
+   "evidence": "Shared/ViewModels/ViewModel.swift:22-69; Shared/Objects/MediaPlayerManager/MediaPlayerManager.swift:51",
+   "weight": 3
+  },
+  {
+   "id": "F6",
+   "fact": "The paging layer depends on UserSession through `LibraryPageState.userSession`, which PagingLibraryViewModel builds with requireUserSession(). Roughly 30 library types in Shared/Objects/Libraries (such as ItemLibrary, NextUpLibrary, ResumeItemsLibrary, and UserViewLibrary) use `pageState.userSession.client` and `.user.id` for their API calls.",
+   "evidence": "Shared/Objects/PagingLibrary/PagingLibrary.swift:15; Shared/Objects/PagingLibrary/PagingLibraryViewModel.swift:346-351; Shared/Objects/Libraries/ItemLibrary.swift:114-117",
+   "weight": 2
+  },
+  {
+   "id": "F7",
+   "fact": "API extension helpers take UserSession as a parameter: BaseItemDto.getFullItem(userSession:), getPlaybackItemProvider(userSession:), UserDto.getFullUser(userSession:), and the ItemComponentEditor.search(_:userSession:) protocol with its Genre, Tag, Studio, and People implementations. Other helpers read Container.shared.currentUserSession() directly, including the BaseItemDto+Permissions policy checks, MediaPlayerItem.build, and the preview image providers.",
+   "evidence": "Shared/Extensions/JellyfinAPI/BaseItemDto/BaseItemDto.swift:236,642-648; Shared/Extensions/JellyfinAPI/UserDto.swift:28; Shared/ViewModels/ItemAdministration/ItemEditorViewModel/ItemComponentEditor.swift:37; Shared/Extensions/JellyfinAPI/BaseItemDto/BaseItemDto+Permissions.swift:17; Shared/Objects/MediaPlayerManager/MediaPlayerItem/MediaPlayerItem+Build.swift:39",
+   "weight": 2
+  },
+  {
+   "id": "F8",
+   "fact": "UserSessionManager+SocketCommands subscribes to `$currentSession` and uses switchToLatest over `session?.serverSocketManager.playCommands/playstateCommands/generalCommands` to handle remote play commands. It also uses currentSession.client and user.id for playItem/playTrailers, so remote control depends on the session's socket manager.",
+   "evidence": "Shared/Services/UserSession/UserSessionManager+SocketCommands.swift:17-52,199-210",
+   "weight": 2
+  },
+  {
+   "id": "F9",
+   "fact": "UI and app-level dependents include: UserSessionRootView, which switches on the manager state and applies .id(currentSession?.user.id) to rebuild MainTabView; RootCoordinator, which observes $currentSession to switch between user and app accent/appearance defaults; MainTabView's settings button; SettingsView; and StoredValues.CurrentUserKey, which scopes per-user stored settings through currentUserSession()?.user.",
+   "evidence": "Shared/Coordinators/Root/UserSessionRootView.swift:23-35; Shared/Coordinators/Root/RootCoordinator.swift:88-105; Shared/SwiftfinStore/StoredValue/StoredValues+User.swift:30; Shared/Views/SettingsView/SettingsView.swift:50",
+   "weight": 2
+  },
+  {
+   "id": "F10",
+   "fact": "No unit or UI tests cover UserSession or the app code. The only test files are the SwiftfinMacros package tests, and the Xcode project has only application targets (no xctest target). Verification therefore has to be done by building the iOS and tvOS targets and testing manually (sign in/out, background timeout, deep link user switch, server connection switch, remote/socket commands).",
+   "evidence": "SwiftfinMacros/Tests/SwiftfinMacrosTests/OptionSetMacroTests.swift:1; Swiftfin.xcodeproj/project.pbxproj",
+   "weight": 3
+  },
+  {
+   "id": "F11",
+   "fact": "Risk: `client` is a lazy var that captures effectiveServerURL and accessToken on first access, and the Container factory is .cached. When the connection changes, ViewModel's `$userSession.resolve(reset: .scope)` returns the same cached instance, so URL/token changes do not rebuild the client unless a new UserSession is created. The manager creates a new UserSession on every foreground refresh (appWillEnterForeground → refreshCurrentSession) and on sign-in, which restarts the services each time.",
+   "evidence": "Shared/Services/UserSession/UserSession.swift:18-25; Shared/ViewModels/ViewModel.swift:28-33; Shared/Services/UserSession/UserSessionManager.swift:194-195",
+   "weight": 2
+  },
+  {
+   "id": "F12",
+   "fact": "Risk: services hold only weak references to UserSession, and the lifecycle methods are @MainActor. ServerConnectionManager.willStart awaits resolveActiveConnection() before the session is published, so making lifecycle work heavier delays sign-in. Changing strong/weak ownership or the service order (connection manager before socket manager) can break the socket reconnect/connection logic or create retain cycles.",
+   "evidence": "Shared/Services/ServerConnectionManager.swift:253-257; Shared/Services/ServerSocketManager.swift:113-117; Shared/Services/UserSession/UserSession.swift:33-36",
+   "weight": 1
+  }
+ ],
+ "common_errors": [
+  "Claiming there are existing unit tests (e.g., a SwiftfinTests target or UserSessionTests) that cover UserSession and just need re-running",
+  "Confusing UserSession with the Jellyfin server-side SessionInfo/ActiveSessionsViewModel (admin 'active sessions') and listing those as the core dependents",
+  "Stating that UserSession is a struct, an ObservableObject, or a CoreData/SwiftfinStore entity that is persisted, when it is a final class built at runtime from StoredValues and never persisted",
+  "Claiming UserSession is created in multiple places (views/view models) rather than only in UserSessionManager.resolveStoredSession",
+  "Saying UserSessionState is a property of UserSession or tracks session lifecycle, when it is the Storable enum used for Defaults[.lastSignedInUserID] (signedOut/signedIn(userID:))",
+  "Asserting that tvOS-specific code (Swiftfin tvOS/) references UserSession directly, when direct references are in Shared/ and the iOS Swiftfin/ views, and tvOS is affected only through shared code",
+  "Claiming the currentUserSession factory is a singleton that never needs to be reset, or that the services hold strong references to UserSession",
+  "Treating MediaPlayerManager as a UserSessionService, when it is only a ViewModel subclass (a TODO comment suggests making it a service)"
+ ]
+}

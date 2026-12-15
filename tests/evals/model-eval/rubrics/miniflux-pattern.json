@@ -1,0 +1,87 @@
+{
+ "facts": [
+  {
+   "id": "F1",
+   "fact": "Each third-party service has its own Go subpackage under internal/integration/<name>/. The typical shape is a Client struct, a NewClient(...) constructor that takes the user's credentials and settings, and one action method (for example CreateBookmark or SaveURL) that returns an error. Errors are prefixed with the service name, and the method returns early with an error when required settings such as the base URL or API key are missing. Linkwarden is a clean example.",
+   "evidence": "internal/integration/linkwarden/linkwarden.go:16-75",
+   "weight": 3
+  },
+  {
+   "id": "F2",
+   "fact": "All integrations are dispatched from internal/integration/integration.go. SendEntry handles the manual 'Save' action on one entry. PushEntries handles new entries found during a feed refresh (notification-style services such as Matrix, ntfy, Discord, Slack, Pushover, Telegram, and Readeck push). Each block is guarded by an `if userIntegrations.<Name>Enabled` check, builds the client, calls it, and logs failures with slog, adding user_id, entry_id and entry_url attributes. Errors are logged and never returned.",
+   "evidence": "internal/integration/integration.go:41",
+   "weight": 3
+  },
+  {
+   "id": "F3",
+   "fact": "The integrations run asynchronously in goroutines, so they fail without the user seeing an error. The web UI save handler and the API save handler both call `go integration.SendEntry(...)`. The feed refresh handler calls `go integration.PushEntries(...)` only when there are new entries.",
+   "evidence": "internal/ui/entry_save.go:36",
+   "weight": 2
+  },
+  {
+   "id": "F4",
+   "fact": "Outbound HTTP should go through internal/http/client: either NewRequestBuilder(...).WithMethod/WithHeader/WithJSON/Do(), or NewClientWithOptions. Do() sets the Miniflux User-Agent and a 10-second default timeout. It also blocks connections to private or non-public IPs unless the INTEGRATION_ALLOW_PRIVATE_NETWORKS option is set, which protects against SSRF. Some older clients (readeck, wallabag, betula) call NewClientWithOptions directly and pass BlockPrivateNetworks themselves.",
+   "evidence": "internal/http/client/client.go:133-167",
+   "weight": 3
+  },
+  {
+   "id": "F5",
+   "fact": "A new integration's settings have to be persisted. Add fields to the model.Integration struct. Append a new migration function to the end of the migrations slice in internal/database/migrations.go that runs ALTER TABLE integrations ADD COLUMN; schemaVersion is len(migrations), so never edit existing migrations. Then update both the SELECT/Scan in Storage.Integration and the UPDATE in Storage.UpdateIntegration, keeping the positional $N placeholders in step (currently they run up to $122).",
+   "evidence": "internal/storage/integration.go:376",
+   "weight": 3
+  },
+  {
+   "id": "F6",
+   "fact": "The settings UI wiring needs four pieces. Add fields to form.IntegrationForm and read them from the request in NewIntegrationForm (checkboxes are checked with `== \"1\"`; optionalInt64Field handles optional numbers). Copy the values onto the model in IntegrationForm.Merge. Pre-populate the form in internal/ui/integration_show.go. Add a <details> section to templates/views/integrations.html.",
+   "evidence": "internal/ui/form/integration.go:140",
+   "weight": 2
+  },
+  {
+   "id": "F7",
+   "fact": "Any integration that should enable the 'Save' action must add its `<name>_enabled='t'` condition to Storage.HasSaveEntry. This query controls the hasSaveEntry flag shown in the UI (through GetNavMetadata). The API save endpoint also uses it and rejects a request with 'no third-party integration enabled' when the query returns false.",
+   "evidence": "internal/storage/integration.go:639-680",
+   "weight": 2
+  },
+  {
+   "id": "F8",
+   "fact": "Validation that goes beyond reading fields is done in the integration update handler. Linktaco shows the pattern: required fields are checked and a translated error is shown through the session with a redirect, and a default visibility is applied. The webhook block shows how to generate a secret automatically.",
+   "evidence": "internal/ui/integration_update.go:82-91",
+   "weight": 1
+  },
+  {
+   "id": "F9",
+   "fact": "Integration packages are tested with table-driven tests. Each test case starts an httptest.NewServer that checks the headers (Authorization, Content-Type) and the JSON body, then returns canned responses. The test must first call a configureIntegrationAllowPrivateNetworksOption(t) helper that sets INTEGRATION_ALLOW_PRIVATE_NETWORKS=1 and swaps config.Opts. Without it, the client's private-network block rejects the 127.0.0.1 test server.",
+   "evidence": "internal/integration/linkwarden/linkwarden_test.go:330-346",
+   "weight": 3
+  },
+  {
+   "id": "F10",
+   "fact": "Only a few integrations have tests: linkwarden, readeck, wallabag, linktaco and raindrop. The dispatcher test (integration_test.go) captures slog JSON output to check how SendEntry logs, for example whether Linkwarden's optional collection_id is included.",
+   "evidence": "internal/integration/integration_test.go:15-39",
+   "weight": 1
+  },
+  {
+   "id": "F11",
+   "fact": "The UI labels are translation keys such as form.integration.<name>_activate or form.integration.<name>_api_key. They must be added to en_US.json and to all 23 translation files. TestMissingTranslations fails when any language is missing a key that exists in en_US.",
+   "evidence": "internal/locale/catalog_test.go:100-128",
+   "weight": 2
+  },
+  {
+   "id": "F12",
+   "fact": "Some integrations let a per-feed setting override the user-level one. In PushEntries, a feed's WebhookURL, NtfyTopic or AppriseServiceURLs replaces the user's value. Ntfy and Pushover also require the feed's own enable flag (feed.NtfyEnabled, feed.PushoverEnabled) in addition to the user's flag.",
+   "evidence": "internal/integration/integration.go:536-601",
+   "weight": 1
+  }
+ ],
+ "common_errors": [
+  "Claiming integrations implement a shared Go interface or plugin registry that is auto-discovered. In fact each one is wired by hand with an if-block in integration.go and there is no common interface.",
+  "Claiming integration errors are returned to the user or retried. They are only logged, inside goroutines, and never retried.",
+  "Recommending plain http.Client/http.DefaultClient for new integrations, or omitting the private-network (SSRF) block and the INTEGRATION_ALLOW_PRIVATE_NETWORKS option.",
+  "Saying you should edit an existing migration or a separate SQL file. New columns must be a new function appended to the migrations slice in internal/database/migrations.go.",
+  "Forgetting HasSaveEntry, or claiming the Save button appears automatically once the model field exists.",
+  "Saying tests call the real third-party APIs or use a mocking library. The tests use net/http/httptest servers and must enable private networks.",
+  "Treating rssbridge as a save/push integration. It is used for feed discovery in internal/reader/subscription/finder.go and is not called from integration.go.",
+  "Claiming only en_US.json needs updating. TestMissingTranslations requires every locale file to contain the key.",
+  "Claiming Fever or Google Reader are outbound integrations built with the same client pattern. They are inbound API compatibility layers that only share the integrations table and settings page."
+ ]
+}

@@ -1,0 +1,86 @@
+{
+ "facts": [
+  {
+   "id": "F1",
+   "fact": "The sign-in screen is reached when SelectUserView's addUser calls router.route(to: .userSignIn(server:)). That NavigationRoute builds UserSignInView(server:), and UserSignInView creates a UserSignInViewModel bound to the chosen ServerState.",
+   "evidence": "Shared/Views/SelectUserView/SelectUserView.swift:121; Shared/Coordinators/Navigation/NavigationRoute/NavigationRoute+User.swift:47-53; Shared/Views/UserSignInView.swift:50-52",
+   "weight": 2
+  },
+  {
+   "id": "F2",
+   "fact": "When the view first appears it calls viewModel.getPublicData(). This runs three unauthenticated requests concurrently with async let: Paths.getQuickConnectEnabled, Paths.getPublicUsers and Paths.getBrandingOptions (the login disclaimer). The results control whether the Quick Connect button, the public-users list and the disclaimer are shown.",
+   "evidence": "Shared/Views/UserSignInView.swift:341-344; Shared/ViewModels/UserSignInViewModel.swift:106-115,272-294",
+   "weight": 2
+  },
+  {
+   "id": "F3",
+   "fact": "Tapping the Sign In button (disabled while the username is empty) or submitting the password field calls viewModel.signIn(username:password:). The action moves the view model into the .signingIn state, and while it is in that state the UI shows a Cancel button that calls cancel() and returns the state to .initial.",
+   "evidence": "Shared/Views/UserSignInView.swift:129-136,156-196; Shared/ViewModels/UserSignInViewModel.swift:61-72",
+   "weight": 2
+  },
+  {
+   "id": "F4",
+   "fact": "_signIn trims whitespace, newlines and object-replacement characters from the username and password. It then makes the network call server.client.signIn(username:password:) using the JellyfinAPI SDK. The client is an unauthenticated JellyfinClient built from ServerState.client with swiftfinConfiguration, which supplies the client name, device name, device ID and version.",
+   "evidence": "Shared/ViewModels/UserSignInViewModel.swift:117-130; Shared/SwiftfinStore/SwiftfinStore+ServerState.swift:29-35; Shared/Extensions/JellyfinAPI/JellyfinClient.swift:16-37",
+   "weight": 3
+  },
+  {
+   "id": "F5",
+   "fact": "Error handling after the call: if the response lacks an accessToken, user, user.id or user.name, the code logs a critical message and throws ErrorMessage(L10n.unknownError). Errors thrown by the actions, including network failures, reach viewModel.error, which the view shows with .errorMessage($viewModel.error).",
+   "evidence": "Shared/ViewModels/UserSignInViewModel.swift:132-139; Shared/Views/UserSignInView.swift:388",
+   "weight": 3
+  },
+  {
+   "id": "F6",
+   "fact": "The flow branches on whether the user is already stored. existingUser(id:) searches StoredValues[.User.users]. A match sends an .existingUser event, which opens a 'Duplicate User' alert offering Sign In (keep the old token), Replace (replaceForAccessToken: true) or Dismiss. No match creates a new UserState(id, serverID, username) and sends a .connected event.",
+   "evidence": "Shared/ViewModels/UserSignInViewModel.swift:141-151,182-185; Shared/Views/UserSignInView.swift:70-72,345-387",
+   "weight": 3
+  },
+  {
+   "id": "F7",
+   "fact": "Before anything is saved, the chosen local access policy (none, device authentication or PIN) is evaluated through the environment's LocalUserAuthenticationAction. Device authentication uses LAContext.evaluatePolicy(.deviceOwnerAuthentication) and is iOS only; PIN entry must be 4 to 30 characters. In saveExisting, a PIN that does not match the stored one throws incorrectPinForUser.",
+   "evidence": "Shared/ViewModels/UserSignInViewModel.swift:194-201,252-263; Shared/Components/WithLocalUserAuthentication.swift:78-100",
+   "weight": 2
+  },
+  {
+   "id": "F8",
+   "fact": "_save persists data to the SQL store. It updates StoredValues[.User.users], removing any duplicate before appending, and appends the user ID to the matching ServerState.userIDs in StoredValues[.Server.servers]. Through UserState setters it also stores accessPolicy, the UserDto data and pinHint. StoredValues uses .sql storage backed by CoreStore AnyStoredData records keyed by owner, field and key and written with JSONEncoder.",
+   "evidence": "Shared/ViewModels/UserSignInViewModel.swift:203-239; Shared/SwiftfinStore/StoredValue/StoredValue.swift:141-155; Shared/SwiftfinStore/SwiftfinStore+AnyData.swift:37-65",
+   "weight": 3
+  },
+  {
+   "id": "F9",
+   "fact": "The access token and the PIN are stored in the Keychain, not in the SQL store. UserState.accessToken's setter writes the key \"<userID>-accessToken\" and the pin setter writes \"<userID>-pin\" via Container.shared.keychainService().",
+   "evidence": "Shared/SwiftfinStore/SwiftinStore+UserState.swift:30-65",
+   "weight": 3
+  },
+  {
+   "id": "F10",
+   "fact": "The .saved event makes the view call UserSessionManager.signIn(userID:). That sets Defaults[.lastSignedInUserID] = .signedIn(userID:), then resolveStoredSession() looks up the user and server in StoredValues and throws invalidStoredSession if either is missing. updateCurrentSession swaps the UserSession, resets the DI caches and sets state to .signedIn. On success the device gives haptic feedback and the router dismisses; on failure viewModel.error(error) is called.",
+   "evidence": "Shared/Views/UserSignInView.swift:73-82; Shared/Services/UserSession/UserSessionManager.swift:110-118,302-342",
+   "weight": 3
+  },
+  {
+   "id": "F11",
+   "fact": "After a successful sign-in, a background task runs refreshServerInformationIfNeeded(.explicitSignIn), which calls server.updateServerInfo() and user.updateUserData. getUserData calls Paths.getCurrentUser with a JellyfinClient that carries the access token. Failures here are only logged.",
+   "evidence": "Shared/Services/UserSession/UserSessionManager.swift:115-117,248-269; Shared/SwiftfinStore/SwiftinStore+UserState.swift:124-135",
+   "weight": 1
+  },
+  {
+   "id": "F12",
+   "fact": "There is an alternative Quick Connect branch. QuickConnectView iterates client.quickConnect.connect() through .polling(code:) and then .authenticated(secret:), and calls viewModel.signInQuickConnect(secret:). That calls server.client.signIn(quickConnectSecret:) and continues through the same existing/new-user and save logic.",
+   "evidence": "Shared/Views/UserSignInView.swift:199-208; Shared/Views/QuickConnectView.swift:63-72; Shared/ViewModels/UserSignInViewModel.swift:154-180",
+   "weight": 2
+  }
+ ],
+ "common_errors": [
+  "Claiming the access token is stored in UserDefaults/Defaults or in the CoreData/CoreStore SQL store; it is stored in the Keychain under '<userID>-accessToken'.",
+  "Claiming the app builds the HTTP POST to /Users/AuthenticateByName itself; the request is made by the JellyfinAPI SDK's JellyfinClient.signIn(username:password:).",
+  "Saying UserSessionManager.signIn performs the network authentication; it only sets lastSignedInUserID and loads the session from local storage.",
+  "Saying a duplicate user is rejected with an error; an alert lets the user sign in as the existing user, replace the token, or dismiss.",
+  "Claiming the password or PIN is stored in the SQL store or in Defaults; the password is never persisted, and the PIN goes to the Keychain.",
+  "Confusing this flow with ConnectToServerViewModel (adding or connecting to a server) and treating that as the sign-in step.",
+  "Stating that device (biometric) authentication works on tvOS; on non-iOS it throws deviceAuthFailed.",
+  "Claiming getPublicData must succeed before sign-in, or that the public-user or Quick Connect requests use the access token."
+ ]
+}

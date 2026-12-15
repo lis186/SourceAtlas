@@ -1,0 +1,30 @@
+{
+ "facts": {
+  "F1": 0,
+  "F2": 0.5,
+  "F3": 0.5,
+  "F4": 0.5,
+  "F5": 0.5,
+  "F6": 0.5,
+  "F7": 1,
+  "F8": 0,
+  "F9": 0.5,
+  "F10": 0.5,
+  "F11": 0,
+  "F12": 0
+ },
+ "errors": [
+  {
+   "claim": "The revision counts cover the last 12 months (go.mod 52, go.sum 49, sanitizer.go 28, handler.go 24).",
+   "why": "These counts only match a window starting 2025-12-15, which is today's calendar date minus 12 months. The newest commit is 2026-09-21, so the real 12-month window has go.mod 74, go.sum 71, sanitizer.go 34, handler.go 25 and migrations.go 20. Every figure undercounts by about three months of history."
+  },
+  {
+   "claim": "Contributor counts per area (jvoisin 44 and Guillot 34 in reader; Guillot 25 in api and 47 in ui) are presented as the 12-month knowledge map.",
+   "why": "These counts also come from the shortened window, and the Guillot/Fred and jvoisin/Julien Voisin identities are not merged. Over the proper window, Guillot's ui count alone is 104+13 across his identities, so the attribution is understated."
+  }
+ ],
+ "extra_value": "Ranking hotspots by LOC × revisions puts googlereader/handler.go first, and the answer gives concrete actions (split the handler, extract shared feed-adapter helpers, review sanitizer changes closely), which adds some practical prioritization.",
+ "usefulness": 5,
+ "coverage": 0.393,
+ "judge_cost": 0.30543659999999995
+}

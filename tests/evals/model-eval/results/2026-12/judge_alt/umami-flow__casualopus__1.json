@@ -1,0 +1,20 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 0.5,
+  "F4": 1,
+  "F5": 0.5,
+  "F6": 1,
+  "F7": 1,
+  "F8": 1,
+  "F9": 1,
+  "F10": 1,
+  "F11": 0
+ },
+ "errors": [],
+ "extra_value": "The answer gives accurate detail beyond the rubric. It covers the 2FA verify hardening: rate limiting and lockout, OTP replay prevention, and atomic consumption of backup codes with updateMany. It also notes that the login route has no rate limiting, that session tokens never expire, that tokens without a pwd fingerprint are still accepted, that API keys are handled first, that share tokens are only accepted with the share-context header, and that a 503 is returned when 2FA is enabled for the user but not configured on the server.",
+ "usefulness": 9,
+ "coverage": 0.84,
+ "judge_cost": 0.31042339999999996
+}

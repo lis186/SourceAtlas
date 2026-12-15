@@ -1,0 +1,86 @@
+{
+ "facts": [
+  {
+   "id": "F1",
+   "fact": "The ASGI entry point is FastAPI.__call__, which sets scope['root_path'] if configured and then delegates to Starlette's __call__. That call lazily builds the middleware stack and dispatches through it.",
+   "evidence": "fastapi/applications.py:1160",
+   "weight": 2
+  },
+  {
+   "id": "F2",
+   "fact": "FastAPI overrides build_middleware_stack. From outermost to innermost, the order is: ServerErrorMiddleware (which receives the handler registered for 500/Exception), then user middleware, then ExceptionMiddleware (with the other exception handlers), then FastAPI's AsyncExitStackMiddleware, and finally self.router (an APIRouter).",
+   "evidence": "fastapi/applications.py:1020-1068",
+   "weight": 3
+  },
+  {
+   "id": "F3",
+   "fact": "Default exception handlers are registered with setdefault. HTTPException maps to http_exception_handler, which returns JSON {'detail': ...} with the exception's status and headers, or an empty body when the status code does not allow one. RequestValidationError maps to request_validation_exception_handler, which returns 422 with {'detail': jsonable_encoder(exc.errors())}. WebSocketRequestValidationError closes the socket with code 1008.",
+   "evidence": "fastapi/applications.py:1003-1012; fastapi/exception_handlers.py:11-34",
+   "weight": 3
+  },
+  {
+   "id": "F4",
+   "fact": "AsyncExitStackMiddleware stores an AsyncExitStack in scope['fastapi_middleware_astack']. It is used mainly to close uploaded files and form data after the request finishes, while yield dependencies use their own stacks.",
+   "evidence": "fastapi/middleware/asyncexitstack.py:8-18",
+   "weight": 1
+  },
+  {
+   "id": "F5",
+   "fact": "APIRouter.app iterates self.routes calling route.matches(scope). On Match.FULL it updates the scope and calls route.handle. If there is no full match it falls back to the first PARTIAL match (for example, a 405 for the wrong method), then tries a redirect_slashes RedirectResponse, then low-priority matches, and finally self.default (404). APIRoute.matches sets scope['route'].",
+   "evidence": "fastapi/routing.py:2719-2781; fastapi/routing.py:1251-1259",
+   "weight": 2
+  },
+  {
+   "id": "F6",
+   "fact": "APIRoute.__init__ sets self.app = request_response(self.get_route_handler()), and get_route_handler returns get_request_handler(...), passing the route's dependant, body_field, response_field, response_class, status_code and response_model_* options.",
+   "evidence": "fastapi/routing.py:1223-1249",
+   "weight": 3
+  },
+  {
+   "id": "F7",
+   "fact": "FastAPI's own request_response (a modified copy of Starlette's) wraps the handler: sync handlers run through run_in_threadpool. It builds a Request, opens nested AsyncExitStacks stored as scope['fastapi_inner_astack'] (request scope) and scope['fastapi_function_astack'] (function scope), awaits the handler, and then sends the response with await response(scope, receive, send). It raises FastAPIError('Response not awaited') if a yield dependency swallowed an exception, and the whole thing is wrapped in Starlette's wrap_app_handling_exceptions.",
+   "evidence": "fastapi/routing.py:121-151",
+   "weight": 3
+  },
+  {
+   "id": "F8",
+   "fact": "Inside get_request_handler's inner app, the body is read only if body_field is set. Form bodies use await request.form(), and a close callback is pushed to the middleware file stack. Otherwise the handler calls request.body() and JSON-decodes it only when the content-type is application/json or ends in +json, or when there is no content-type and strict_content_type is False; otherwise the raw bytes are kept. A json.JSONDecodeError becomes a RequestValidationError of type 'json_invalid'. An HTTPException is re-raised, and any other exception becomes HTTPException(400, 'There was an error parsing the body').",
+   "evidence": "fastapi/routing.py:406-475",
+   "weight": 3
+  },
+  {
+   "id": "F9",
+   "fact": "solve_dependencies (fastapi/dependencies/utils.py) recursively resolves sub-dependencies. It applies dependency_overrides, uses a per-request dependency_cache, and enters generator/yield dependencies via _solve_generator into the request or function AsyncExitStack. Sync dependencies run in a threadpool. It then validates path, query, header and cookie params with request_params_to_args and the body with request_body_to_args, and injects Request, BackgroundTasks, Response and SecurityScopes. It returns a SolvedDependency containing values and errors, and the errors are later raised as a RequestValidationError (422).",
+   "evidence": "fastapi/dependencies/utils.py:586-731; fastapi/routing.py:481-487,751-755",
+   "weight": 3
+  },
+  {
+   "id": "F10",
+   "fact": "run_endpoint_function awaits async path operation functions directly and runs sync ones via run_in_threadpool. If the return value is already a Response, it is returned as-is, and solved background tasks are attached only if response.background is None.",
+   "evidence": "fastapi/routing.py:344-354; fastapi/routing.py:706-714",
+   "weight": 2
+  },
+  {
+   "id": "F11",
+   "fact": "serialize_response validates the return value against response_field (the response_model). Validation errors raise ResponseValidationError, which has no default handler and therefore ends up as a 500 via ServerErrorMiddleware. Valid values are serialized with field.serialize_json (dump_json fast path) or field.serialize. Without a response_field, jsonable_encoder is used. The dump_json fast path applies when a response_field exists and response_class is still the default, and it builds a plain Response with media_type application/json. Otherwise actual_response_class (JSONResponse by default) is instantiated.",
+   "evidence": "fastapi/routing.py:301-341; fastapi/routing.py:719-747",
+   "weight": 3
+  },
+  {
+   "id": "F12",
+   "fact": "After serialization, _build_response_args sets the status code (the status_code a dependency set on the injected Response overrides the route status_code) and background tasks. The body is emptied when is_body_allowed_for_status_code is false (for example 204 or 304), and headers set on the dependency-injected Response are merged in. Generator endpoints take separate branches: EventSourceResponse for SSE, a JSONL StreamingResponse for JSON streams, and raw streaming, with items serialized by _serialize_data.",
+   "evidence": "fastapi/routing.py:357-372; fastapi/routing.py:490-705; fastapi/routing.py:748-750",
+   "weight": 2
+  }
+ ],
+ "common_errors": [
+  "Claiming that FastAPI talks to a database or storage layer during request handling. The framework has no built-in DB/ORM layer; the only boundaries are the ASGI network interface (receive/send), threadpool execution, and filesystem access by StaticFiles and uploaded files.",
+  "Claiming that ResponseValidationError has a default handler that returns 422. Only RequestValidationError maps to 422; response validation failures produce a 500.",
+  "Claiming that the request body is always parsed as JSON regardless of content-type, or that invalid JSON produces a 400. Invalid JSON produces a 422 json_invalid error, and only non-JSON parsing failures produce a 400.",
+  "Saying that yield dependencies are cleaned up by AsyncExitStackMiddleware. In current code they use the fastapi_inner_astack and fastapi_function_astack stacks created in request_response, and the middleware stack only closes files.",
+  "Placing ExceptionMiddleware outside user middleware, or ServerErrorMiddleware inside it, which inverts the actual order.",
+  "Claiming that the response is always a JSONResponse built with json.dumps. When a response_model is set with the default response class, pydantic's serialize_json fast path is used together with a plain Response.",
+  "Claiming that FastAPI uses Starlette's request_response unchanged, or that sync endpoints run on the event loop instead of via run_in_threadpool.",
+  "Stating that a returned Response object is validated or serialized against response_model. It bypasses serialize_response entirely."
+ ]
+}

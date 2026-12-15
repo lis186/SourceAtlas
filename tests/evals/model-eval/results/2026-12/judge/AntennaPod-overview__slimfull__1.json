@@ -1,0 +1,34 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 1,
+  "F4": 0,
+  "F5": 0,
+  "F6": 0.5,
+  "F7": 0,
+  "F8": 0,
+  "F9": 0,
+  "F10": 1,
+  "F11": 0.5,
+  "F12": 1
+ },
+ "errors": [
+  {
+   "claim": "PlaybackService runs on Media3 (Media3-based PlaybackService), as shown by USE_MEDIA3_PLAYBACK_SERVICE=true",
+   "why": "That flag turns off the legacy PlaybackService (MediaBrowserServiceCompat), which throws in onCreate. The active service is a separate class, Media3PlaybackService."
+  },
+  {
+   "claim": ".claude/commands/ contains the atlas commands (evidence for AI collaboration level 3)",
+   "why": "There is no .claude/commands directory in the repo."
+  },
+  {
+   "claim": "Play and F-Droid flavors",
+   "why": "The product flavors are 'free' and 'play' (dimension 'market'). F-Droid is a distribution channel, not a flavor name."
+  }
+ ],
+ "extra_value": "It gives correct dependency versions (Media3 1.10, OkHttp 4.12, Glide 4.16, EventBus 3.3.1), names the test stack (JUnit4, Robolectric, Mockito), notes ktlint and the CI and PR-convention workflows, and records the AGENTS.md contributor rules.",
+ "usefulness": 4,
+ "coverage": 0.5,
+ "judge_cost": 0.32208319999999996
+}

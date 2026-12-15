@@ -1,0 +1,67 @@
+# 2026-12-15 — 6-task subset. Judge: claude-opus-5-5 (tools enabled). Claude Code 2.1.345.
+# Sonnet 5.5 conditions. base/casual/final = 2026-10 judgments (robustness subset); finalre = final commands re-run today (calibration);
+# slim = origin/feature/skill-slim @7a697be, model:/name: stripped; slimfull = same runs, judged on chat answer + report saved to .sourceatlas/
+task                                base            casual             final           finalre              slim          slimfull
+AntennaPod-overview           0.75 (n=2)        0.30 (n=2)        0.83 (n=2)        0.60 (n=1)        0.47 (n=2)        0.42 (n=2)
+Swiftfin-impact               0.91 (n=2)        0.53 (n=2)        0.85 (n=2)        0.83 (n=1)        0.48 (n=2)        0.66 (n=2)
+fastapi-deps                  0.88 (n=2)        0.54 (n=2)        0.69 (n=2)        0.85 (n=1)        0.39 (n=2)        0.51 (n=2)
+fastapi-pattern               0.84 (n=2)        0.46 (n=2)        0.88 (n=2)        0.86 (n=1)        0.77 (n=2)        0.84 (n=2)
+miniflux-history              0.86 (n=2)        0.43 (n=2)        0.85 (n=2)        0.71 (n=1)        0.38 (n=2)        0.61 (n=2)
+umami-flow                    0.88 (n=2)        0.56 (n=2)        0.78 (n=2)        0.92 (n=1)        0.58 (n=2)        0.61 (n=2)
+
+overall (task-weighted)
+  base                 all-tasks=0.85 (k=6)  common-tasks=0.85 (k=6)  errors/answer=0.8
+  casual               all-tasks=0.47 (k=6)  common-tasks=0.47 (k=6)  errors/answer=0.9
+  final                all-tasks=0.81 (k=6)  common-tasks=0.81 (k=6)  errors/answer=0.8
+  finalre              all-tasks=0.80 (k=6)  common-tasks=0.80 (k=6)  errors/answer=1.3
+  slim                 all-tasks=0.51 (k=6)  common-tasks=0.51 (k=6)  errors/answer=1.2
+  slimfull             all-tasks=0.61 (k=6)  common-tasks=0.61 (k=6)  errors/answer=1.5
+
+Per-task gaps under 0.15 are noise; read only the common-tasks line as a comparison.
+
+# Opus 5.5 conditions (n=1)
+task                            casualopus           finalopus
+AntennaPod-overview             0.59 (n=1)          0.88 (n=1)
+Swiftfin-impact                 0.69 (n=1)          0.97 (n=1)
+fastapi-deps                    0.65 (n=1)          0.93 (n=1)
+fastapi-pattern                 0.66 (n=1)          0.86 (n=1)
+miniflux-history                0.11 (n=1)          0.93 (n=1)
+umami-flow                      0.72 (n=1)          1.00 (n=1)
+
+overall (task-weighted)
+  casualopus           all-tasks=0.57 (k=6)  common-tasks=0.57 (k=6)  errors/answer=1.2
+  finalopus            all-tasks=0.93 (k=6)  common-tasks=0.93 (k=6)  errors/answer=0.5
+
+Per-task gaps under 0.15 are noise; read only the common-tasks line as a comparison.
+
+# per-run cost/length
+AntennaPod-overview__casualopus__1 $0.31 19s out=3037ch
+AntennaPod-overview__finalopus__1 $0.81 97s out=13877ch
+AntennaPod-overview__finalre__1 $0.24 49s out=10479ch
+AntennaPod-overview__slim__1 $0.27 42s out=2902ch
+AntennaPod-overview__slim__2 $0.20 35s out=3028ch
+Swiftfin-impact__casualopus__1 $0.53 41s out=4322ch
+Swiftfin-impact__finalopus__1 $0.62 80s out=9004ch
+Swiftfin-impact__finalre__1 $0.25 44s out=8216ch
+Swiftfin-impact__slim__1 $0.26 42s out=2498ch
+Swiftfin-impact__slim__2 $0.24 51s out=2775ch
+fastapi-deps__casualopus__1 $0.40 31s out=4886ch
+fastapi-deps__finalopus__1 $0.78 84s out=8885ch
+fastapi-deps__finalre__1 $0.22 40s out=7278ch
+fastapi-deps__slim__1 $0.23 35s out=2018ch
+fastapi-deps__slim__2 $0.17 27s out=2287ch
+fastapi-pattern__casualopus__1 $0.31 19s out=3273ch
+fastapi-pattern__finalopus__1 $0.71 67s out=10338ch
+fastapi-pattern__finalre__1 $0.28 49s out=11137ch
+fastapi-pattern__slim__1 $0.25 38s out=3108ch
+fastapi-pattern__slim__2 $0.21 35s out=4720ch
+miniflux-history__casualopus__1 $0.28 21s out=3166ch
+miniflux-history__finalopus__1 $0.66 87s out=9250ch
+miniflux-history__finalre__1 $0.20 40s out=7416ch
+miniflux-history__slim__1 $0.24 45s out=2711ch
+miniflux-history__slim__2 $0.18 38s out=2625ch
+umami-flow__casualopus__1 $0.41 28s out=4651ch
+umami-flow__finalopus__1 $0.65 64s out=9390ch
+umami-flow__finalre__1 $0.25 46s out=9496ch
+umami-flow__slim__1 $0.27 23s out=2625ch
+umami-flow__slim__2 $0.19 26s out=3252ch

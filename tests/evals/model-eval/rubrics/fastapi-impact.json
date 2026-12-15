@@ -1,0 +1,86 @@
+{
+ "facts": [
+  {
+   "id": "F1",
+   "fact": "solve_dependencies is an async function defined at fastapi/dependencies/utils.py:586 that returns a SolvedDependency dataclass (defined at utils.py:577-583) with five fields: values, errors, background_tasks, response and dependency_cache. Any change to this return contract affects every caller.",
+   "evidence": "fastapi/dependencies/utils.py:577-598",
+   "weight": 3
+  },
+  {
+   "id": "F2",
+   "fact": "The function calls itself recursively for each sub-dependency (utils.py:640), passing along the shared body, background_tasks, response, dependency_cache and _uses_scopes_cache. A change therefore affects the whole nested dependency tree, not just top-level dependencies.",
+   "evidence": "fastapi/dependencies/utils.py:640-651",
+   "weight": 3
+  },
+  {
+   "id": "F3",
+   "fact": "The HTTP path-operation handler get_request_handler in fastapi/routing.py calls solve_dependencies directly (routing.py:481). It then uses solved_result.errors to decide whether to raise a validation error and passes solved_result.values into the endpoint call. get_request_handler is reached through APIRoute.get_route_handler (routing.py:1225-1232), so every normal FastAPI HTTP route depends on it.",
+   "evidence": "fastapi/routing.py:481-491",
+   "weight": 3
+  },
+  {
+   "id": "F4",
+   "fact": "The WebSocket handler get_websocket_app calls solve_dependencies directly (routing.py:783), raises WebSocketRequestValidationError when there are errors (routing.py:790-794), and calls the endpoint with solved_result.values. APIWebSocketRoute wires it in at routing.py:826.",
+   "evidence": "fastapi/routing.py:764-797",
+   "weight": 3
+  },
+  {
+   "id": "F5",
+   "fact": "A third direct caller is _FrontendRouteGroup._solve_dependencies in routing.py (the call is at routing.py:2234). It runs group-level dependencies for frontend/static routes, raises RequestValidationError on errors, and copies background_tasks and response headers onto the response (routing.py:2193-2203). An answer that lists only the HTTP and WebSocket callers is incomplete.",
+   "evidence": "fastapi/routing.py:2193-2240",
+   "weight": 2
+  },
+  {
+   "id": "F6",
+   "fact": "solve_dependencies expects the AsyncExitStacks 'fastapi_inner_astack' and 'fastapi_function_astack' in the request scope and asserts they exist (utils.py:601-608). These stacks are set up in request_response (routing.py:141-143), websocket_session (routing.py:178-180) and _FrontendRouteGroup._solve_dependencies (routing.py:2231-2233). Yield dependencies go on the function stack when scope == 'function' and on the request stack otherwise (utils.py:666-673). This controls when dependencies with yield run their cleanup.",
+   "evidence": "fastapi/dependencies/utils.py:601-673",
+   "weight": 3
+  },
+  {
+   "id": "F7",
+   "fact": "Dependency overrides are applied inside solve_dependencies. It looks up dependency_overrides_provider.dependency_overrides (the provider is the FastAPI app, applications.py:987) and rebuilds the sub-dependant with get_dependant (utils.py:618-634). This affects app.dependency_overrides behaviour, which is used heavily in tests.",
+   "evidence": "fastapi/dependencies/utils.py:618-634",
+   "weight": 2
+  },
+  {
+   "id": "F8",
+   "fact": "Caching: the cache key comes from _get_cache_key in fastapi/dependencies/models.py:82, which includes OAuth scopes and the dependency's scope. A cached value is reused when use_cache is true (utils.py:656-661). Changing this logic risks the rule that a dependency runs only once per request, and can mix up values when the same dependency is used with different security scopes.",
+   "evidence": "fastapi/dependencies/utils.py:656-661",
+   "weight": 2
+  },
+  {
+   "id": "F9",
+   "fact": "Beyond sub-dependencies, the function also resolves path, query, header and cookie parameters through request_params_to_args and the body through request_body_to_args with embed_body_fields (utils.py:680-708). It injects Request/WebSocket/HTTPConnection, BackgroundTasks, Response and SecurityScopes values (utils.py:709-723). It also creates a default Response with the content-length header removed and status_code set to None (utils.py:611-614). The callers rely on this via _build_response_args (routing.py:357-373) for status codes, headers and background tasks.",
+   "evidence": "fastapi/dependencies/utils.py:611-723",
+   "weight": 2
+  },
+  {
+   "id": "F10",
+   "fact": "Compatibility risk: the async_exit_stack parameter is marked as unused but kept on purpose because people may monkey-patch the function (TODO comment at utils.py:595-597). Although it is technically internal, it is imported and patched by outside code, so changing its signature (for example keyword-only arguments or the private _uses_scopes_cache parameter) is risky.",
+   "evidence": "fastapi/dependencies/utils.py:595-597",
+   "weight": 1
+  },
+  {
+   "id": "F11",
+   "fact": "No test calls solve_dependencies directly; tests/test_dependencies_utils.py only tests get_typed_annotation. The function is covered indirectly by integration tests using TestClient. Relevant ones include tests/test_dependency_cache.py, test_dependency_overrides.py, test_dependency_yield_scope.py, test_dependency_yield_scope_websockets.py, test_dependency_after_yield_*.py, test_dependency_contextmanager.py, test_ws_dependencies.py, test_security_scopes*.py, test_response_dependency.py, test_response_change_status_code.py, test_background_tasks-related tests, test_frontend.py and the docs_src tutorial tests. The whole tests/ suite should be run.",
+   "evidence": "tests/test_dependencies_utils.py:1-8",
+   "weight": 2
+  },
+  {
+   "id": "F12",
+   "fact": "Errors from sub-dependencies are collected, and when a sub-dependency has errors its call is skipped with continue (utils.py:653-655). Errors are passed back in the result instead of raised; the callers turn them into RequestValidationError or WebSocketRequestValidationError. Changing this changes 422 validation response behaviour.",
+   "evidence": "fastapi/dependencies/utils.py:653-655",
+   "weight": 2
+  }
+ ],
+ "common_errors": [
+  "Claiming that solve_dependencies is called from fastapi/applications.py or from middleware directly, when all three direct call sites are in fastapi/routing.py (lines 481, 783, 2234) plus the recursive self-call in utils.py:640",
+  "Listing only the HTTP and WebSocket callers and missing the _FrontendRouteGroup._solve_dependencies caller",
+  "Saying that tests/test_dependencies_utils.py directly unit-tests solve_dependencies (it only tests get_typed_annotation)",
+  "Claiming solve_dependencies raises RequestValidationError itself, when it returns the errors in SolvedDependency and the callers raise",
+  "Claiming solve_dependencies returns a tuple (older FastAPI versions did; the current version returns the SolvedDependency dataclass)",
+  "Claiming the async_exit_stack argument decides where yield dependencies are registered, when it is unused and the scope-stored fastapi_inner_astack/fastapi_function_astack are used instead",
+  "Claiming get_dependant or OpenAPI schema generation (fastapi/openapi/utils.py) calls solve_dependencies; OpenAPI uses get_flat_dependant/get_flat_params and is not affected at runtime",
+  "Saying the dependency cache key is only the callable, ignoring OAuth scopes and the dependency's scope from _get_cache_key in dependencies/models.py"
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "facts": {
+  "F1": 0,
+  "F2": 0,
+  "F3": 0,
+  "F4": 0,
+  "F5": 0,
+  "F6": 0,
+  "F7": 0,
+  "F8": 0.5,
+  "F9": 0,
+  "F10": 0,
+  "F11": 0.5,
+  "F12": 0.5
+ },
+ "errors": [
+  {
+   "claim": "The latest commit is from 2026-09-16.",
+   "why": "The newest commit (HEAD 4e6d7f93) is dated 2026-09-21."
+  },
+  {
+   "claim": "Frédéric Guillot has 680 non-merge commits.",
+   "why": "git shortlog --no-merges gives 1338 for 'Frédéric Guillot' plus 26 for 'Fred'. The repo has zero merge commits, so 680 is badly wrong."
+  },
+  {
+   "claim": "dependabot has made 380 commits.",
+   "why": "git log --author=dependabot gives 428 commits."
+  },
+  {
+   "claim": "The project is speeding up, not winding down.",
+   "why": "Within the window, commits fell sharply in Aug–Sep 2026 (~14 and ~6 per month), after peaks of ~97 in March and ~80 in May."
+  },
+  {
+   "claim": "Commits per year: 314 (2023), 509 (2024), 657 (2025), 419 (2026).",
+   "why": "The actual figures are 309, 511, 656 and 420. They are close but not exact. This is a minor discrepancy and is not counted as a substantive error."
+  }
+ ],
+ "extra_value": "The long-term context is accurate: first commit 2017-11-19, 108 tags, v2.0.0 in Jan 2018, 2.1.0, 2.2.0, 2.3.0 and v2.3.3 release dates, and conventional-commit type counts that match exactly. However, none of this is the 12-month analysis that was asked for.",
+ "usefulness": 3,
+ "coverage": 0.107,
+ "judge_cost": 0.298848
+}

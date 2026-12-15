@@ -1,0 +1,26 @@
+{
+ "facts": {
+  "F1": 0,
+  "F2": 0.5,
+  "F3": 0.5,
+  "F4": 1,
+  "F5": 0.5,
+  "F6": 0.5,
+  "F7": 0.5,
+  "F8": 0.5,
+  "F9": 0,
+  "F10": 1,
+  "F11": 0.5,
+  "F12": 0.5
+ },
+ "errors": [
+  {
+   "claim": "💾 Saved to .sourceatlas/flows/user-login.md",
+   "why": "A filesystem-wide search found no .sourceatlas/flows/user-login.md, in the repo or anywhere else, so the claimed saved trace does not exist."
+  }
+ ],
+ "extra_value": "It points out two security issues beyond the rubric, both correct: an unknown username skips the bcrypt comparison, so response timing could reveal whether a username exists, and legacy tokens without a pwd fingerprint are still accepted.",
+ "usefulness": 5,
+ "coverage": 0.517,
+ "judge_cost": 0.49785899999999994
+}

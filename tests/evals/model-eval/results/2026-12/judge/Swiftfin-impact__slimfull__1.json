@@ -1,0 +1,21 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 0.5,
+  "F4": 0.5,
+  "F5": 1,
+  "F6": 0.5,
+  "F7": 1,
+  "F8": 0.5,
+  "F9": 0.5,
+  "F10": 1,
+  "F11": 0.5,
+  "F12": 0.5
+ },
+ "errors": [],
+ "extra_value": "The answer gives usage counts by member and by directory that check out against the repo (for example, 19 files name the type outside its definition and 20 files use currentUserSession), and it names extra dependents with accurate lines: DefaultContentGroupProvider, UserProfileRow, ItemContentGroupProvider:314 and LogFile.",
+ "usefulness": 7,
+ "coverage": 0.741,
+ "judge_cost": 0.36819939999999995
+}

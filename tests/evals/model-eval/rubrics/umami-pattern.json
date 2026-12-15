@@ -1,0 +1,88 @@
+{
+ "facts": [
+  {
+   "id": "F1",
+   "fact": "API endpoints are Next.js App Router route handlers: a route.ts file under src/app/api/** that exports async functions named after HTTP methods (GET, POST, DELETE, and so on). Dynamic segments such as [websiteId] reach the handler as a second argument, `{ params }`, where params is a Promise that must be awaited.",
+   "evidence": "src/app/api/websites/[websiteId]/route.ts:18-28",
+   "weight": 3
+  },
+  {
+   "id": "F2",
+   "fact": "Every handler starts by calling `parseRequest(request, schema?, options?)` from src/lib/request.ts, which returns { url, query, body, auth, error }. The handler must check `if (error) return error();`, and error is a function that has to be called. For GET requests the Zod schema validates the query string; for other methods it validates the JSON body. A validation failure produces a 400 badRequest carrying z.treeifyError output.",
+   "evidence": "src/lib/request.ts:16-60",
+   "weight": 3
+  },
+  {
+   "id": "F3",
+   "fact": "parseRequest authenticates by default through checkAuth (Bearer JWT, API key, or share token) and returns 401 when that fails. Public or unauthenticated endpoints such as /api/send, /api/batch, /api/auth/login and /api/config must pass `{ skipAuth: true }` as the third argument.",
+   "evidence": "src/lib/request.ts:51-57",
+   "weight": 2
+  },
+  {
+   "id": "F4",
+   "fact": "Authorization is done explicitly inside each handler with permission helpers exported from src/permissions (for example canViewWebsite, canUpdateWebsite, canDeleteWebsite, canViewWebsiteSection, canCreateWebsite). When a helper returns false, the convention is to return `unauthorized()` (401), not forbidden (403).",
+   "evidence": "src/app/api/websites/[websiteId]/route.ts:52-54",
+   "weight": 3
+  },
+  {
+   "id": "F5",
+   "fact": "Responses are built with helpers from src/lib/response.ts: json(data), ok() (returns {ok:true}), badRequest (400), unauthorized (401), forbidden (403), notFound (404), payloadTooLarge (413), serviceUnavailable (503) and serverError (500). The error helpers wrap everything in an `{ error: { message, code, status } }` envelope.",
+   "evidence": "src/lib/response.ts:1-82",
+   "weight": 2
+  },
+  {
+   "id": "F6",
+   "fact": "Request schemas are written in Zod and reuse shared param fragments from src/lib/schema.ts: pagingParams, searchParams, sortingParams and filterParams, plus withDateRange(), which requires either startAt+endAt or startDate+endDate. Analytics endpoints then convert the validated query with getQueryFilters(query, websiteId).",
+   "evidence": "src/app/api/websites/[websiteId]/stats/route.ts:12-28",
+   "weight": 2
+  },
+  {
+   "id": "F7",
+   "fact": "Handlers do not access the database directly. They call query functions from src/queries/prisma for relational CRUD, or from src/queries/sql for analytics. The sql functions use runQuery with separate PRISMA and CLICKHOUSE implementations, so a new analytics query needs both the relational and the ClickHouse version.",
+   "evidence": "src/queries/sql/getWebsiteStats.ts:17-24",
+   "weight": 2
+  },
+  {
+   "id": "F8",
+   "fact": "Each route needs an OpenAPI contract next to it. There are two options: a curated contract.ts that exports an `operations` array built with defineOperation({method, path, audience: public|internal|collect, auth, operation}), with request schemas usually kept in request-schema.ts or response-schema.ts and imported by both the route and the contract; or a contract.generated.ts produced by `pnpm openapi:contracts`. `pnpm openapi:check` rejects missing, orphaned or mismatched contracts, and the build runs the OpenAPI generator.",
+   "evidence": "src/openapi/README.md:23-44",
+   "weight": 3
+  },
+  {
+   "id": "F9",
+   "fact": "Unit tests are Vitest files named route.test.ts, placed next to route.ts. They mock @/lib/request (parseRequest), @/permissions and @/queries/* with vi.mock, call the exported GET/POST directly with a Request and `{ params: Promise.resolve({...}) }`, and assert response.status and the arguments passed to the query functions. Vitest picks up src/**/*.test.{ts,tsx}.",
+   "evidence": "src/app/api/websites/[websiteId]/annotations/route.test.ts:1-90",
+   "weight": 3
+  },
+  {
+   "id": "F10",
+   "fact": "There is also a Playwright API integration suite in tests/api/*.spec.ts, run against a real server through playwright.api.config.ts and `pnpm test:api`. A coverage reporter fails the run when an operation in the generated OpenAPI document is never called, unless it is in the allowlist. A new endpoint therefore needs a spec that exercises it.",
+   "evidence": "tests/api/coverage/reporter.ts:8-47",
+   "weight": 2
+  },
+  {
+   "id": "F11",
+   "fact": "src/app/api/websites/route.ts (list and create) and src/app/api/websites/[websiteId]/route.ts (get, update, delete) are good canonical CRUD examples, and src/app/api/websites/[websiteId]/stats/route.ts is a good canonical analytics example. The annotations route is a compact example that comes with its own test.",
+   "evidence": "src/app/api/websites/route.ts:12-87",
+   "weight": 1
+  },
+  {
+   "id": "F12",
+   "fact": "Contract modules must not import route handlers, database clients, Redis, or modules with environment side effects, because the build script imports them. Operation IDs are public, since they become method names in @umami/api-client, and must not be renamed carelessly. After changes, `pnpm generate:api` regenerates the OpenAPI document and the client.",
+   "evidence": "src/openapi/README.md:33-34",
+   "weight": 1
+  }
+ ],
+ "common_errors": [
+  "Claiming endpoints live in src/pages/api or use the Pages Router `export default function handler(req, res)` signature",
+  "Claiming authentication/authorization is enforced by a global middleware or a withAuth wrapper instead of per-handler parseRequest + permission checks",
+  "Saying permission failures return 403 forbidden (the convention is unauthorized()/401)",
+  "Writing `if (error) return error;` without calling it, or treating error as a Response object",
+  "Accessing params synchronously (params.websiteId) instead of awaiting the params Promise",
+  "Claiming validation uses Joi/yup or manual checks rather than Zod schemas passed to parseRequest",
+  "Saying tests use Jest or supertest, or that route handlers have no tests",
+  "Omitting the OpenAPI contract requirement or claiming public/openapi.json should be hand-edited/committed",
+  "Saying the Zod schema validates the body for GET requests (GET validates the query string)",
+  "Claiming route handlers call Prisma/ClickHouse clients directly instead of going through src/queries functions"
+ ]
+}

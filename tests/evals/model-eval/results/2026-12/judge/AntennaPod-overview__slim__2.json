@@ -1,0 +1,30 @@
+{
+ "facts": {
+  "F1": 0.5,
+  "F2": 1,
+  "F3": 1,
+  "F4": 0,
+  "F5": 0,
+  "F6": 0.5,
+  "F7": 0,
+  "F8": 0,
+  "F9": 0,
+  "F10": 1,
+  "F11": 0.5,
+  "F12": 0.5
+ },
+ "errors": [
+  {
+   "claim": "Playback runs in PlaybackService with a Media3PlaybackService alongside it",
+   "why": "Media3PlaybackService is the active service. The legacy PlaybackService throws IllegalStateException in onCreate when USE_MEDIA3_PLAYBACK_SERVICE is true, which it is, and the manifest disables it."
+  },
+  {
+   "claim": "AI collaboration tools include .claude/commands/atlas.*",
+   "why": "There is no .claude directory in the repo, so these files do not exist here."
+  }
+ ],
+ "extra_value": "Gives accurate counts (631 Java and 14 Kotlin files, 1302 tracked files, about 9.5k commits), library versions (AGP 9.0.1, Media3 1.10, OkHttp 4.12, RxJava 3.1.5, EventBus 3.3.1, Glide 4.16), the CI steps including the XML formatter, and the CLAUDE.md→AGENTS.md import, but it is thin on actual architecture and cites few file:line references.",
+ "usefulness": 4,
+ "coverage": 0.431,
+ "judge_cost": 0.3078594
+}

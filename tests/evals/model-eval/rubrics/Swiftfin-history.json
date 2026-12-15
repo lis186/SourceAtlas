@@ -1,0 +1,86 @@
+{
+ "facts": [
+  {
+   "id": "F1",
+   "fact": "The window runs from about 2025-09-28 to the newest commit on 2026-09-28 and holds about 908 commits (about 868 non-merge). Roughly 559 of them are Weblate translation commits ('Translated using Weblate (...)'), which leaves only about 350 non-translation commits. Activity picked up sharply in the last few months: 102 commits in Jul 2026, 125 in Aug and 110 in Sep, against about 40–70 per month in late 2025 and early 2026.",
+   "evidence": "git log --since=2025-09-28 --oneline | wc -l; git log --since=2025-09-28 --format=%s | grep -c Weblate",
+   "weight": 3
+  },
+  {
+   "id": "F2",
+   "fact": "The most-changed files are localization files. Translations/en.lproj/Localizable.strings leads with about 70 commits, followed by Shared/Strings/Strings.swift (about 69), then pl (about 58), ar (about 55) and zh-Hans (about 47) Localizable.strings. A good answer points out that translation churn dominates the raw rankings, and filters it out or treats it separately.",
+   "evidence": "Shared/Strings/Strings.swift:6",
+   "weight": 3
+  },
+  {
+   "id": "F3",
+   "fact": "Leaving translations aside, the top code and config hotspots are: Swiftfin.xcodeproj/project.pbxproj (about 47 commits), Package.resolved (about 33), Shared/Services/SwiftfinDefaults.swift (about 33), Shared/Extensions/JellyfinAPI/BaseItemDto/BaseItemDto.swift (about 27), Shared/Views/SettingsView/SettingsView.swift (about 24), EpisodeMediaPlayerQueue.swift and BaseItemDto+Poster.swift (about 20 each), NavigationRoute+Settings.swift (about 19) and MediaPlayerManager.swift (about 17).",
+   "evidence": "Shared/Services/SwiftfinDefaults.swift:1",
+   "weight": 3
+  },
+  {
+   "id": "F4",
+   "fact": "The strongest co-change pair is Shared/Strings/Strings.swift with Translations/en.lproj/Localizable.strings. They appear together in about 67 commits, which is nearly every change to either file. The cause is that the L10n enum is generated from, and kept in sync with, the English strings file.",
+   "evidence": "Shared/Strings/Strings.swift:6",
+   "weight": 3
+  },
+  {
+   "id": "F5",
+   "fact": "The strongest pair among code and config files is project.pbxproj with Swiftfin.xcodeproj/.../swiftpm/Package.resolved: about 18 shared commits, which is more than half of Package.resolved's changes and reflects dependency bumps. Strings.swift also co-changes often with SwiftfinDefaults.swift (about 11), project.pbxproj (about 11) and NavigationRoute+Settings.swift (about 8), because new settings add new localized strings.",
+   "evidence": "Swiftfin.xcodeproj/project.pbxproj:1",
+   "weight": 2
+  },
+  {
+   "id": "F6",
+   "fact": "Server connection files form a tightly coupled cluster that was created on 2026-06-08: ServerConnectionManager.swift, NetworkConnectionContext.swift, ServerConnection.swift, ServerConnectionViewModel.swift, ConnectToServerViewModel.swift and EditServerConnectionView.swift. Examples: ServerConnectionManager with ServerConnectionViewModel in about 8 commits; ServerConnection.swift with EditServerConnectionView in 6 of its 6 commits; NetworkConnectionContext with ServerConnectionManager in 6 of 8. UserSession and UserSessionManager are coupled to the cluster as well.",
+   "evidence": "Shared/Services/ServerConnectionManager.swift:19",
+   "weight": 2
+  },
+  {
+   "id": "F7",
+   "fact": "Two people wrote most of the code. Joe Kribs has about 166 commits when his identities are merged: 'Joe Kribs' under two emails (icloud.com and outlook.com) plus 'Joe'. Ethan Pippin has about 127. Together they account for about 290 of the roughly 350 non-translation commits (over 80%). A good answer merges Joe Kribs's aliases.",
+   "evidence": "git shortlog -sne --since=2025-09-28",
+   "weight": 3
+  },
+  {
+   "id": "F8",
+   "fact": "Knowledge map by area: Joe Kribs leads in Shared/Strings (about 44 of 69 Strings.swift commits), media player / MediaPlayerManager, Views, Extensions, Coordinators and ViewModels. Ethan Pippin leads in Shared/Services (ServerConnectionManager 12 of 13 commits, SwiftfinDefaults 14 vs Joe's 13), Shared/SwiftfinStore, Shared/Objects, the Xcode project/build files and the new server-connection code. Translation authors are mostly Weblate contributors (for example 'Translation expert', tobylibo, Kityn, Fjuro, Gargotaire), not the core developers.",
+   "evidence": "Shared/Services/ServerConnectionManager.swift:19",
+   "weight": 2
+  },
+  {
+   "id": "F9",
+   "fact": "Bus-factor risk: a two-person core team owns almost every code area, and some subsystems depend on a single author. Examples: the server-connection cluster (Ethan Pippin only) and SwiftfinStore/Services (mostly Ethan). Loss of either maintainer would leave whole areas without an owner.",
+   "evidence": "Shared/Objects/NetworkConnectionContext.swift:1",
+   "weight": 2
+  },
+  {
+   "id": "F10",
+   "fact": "Process risk: about 48 commits in the window are titled just 'wip', all by Ethan Pippin (for example the history of ServerConnectionManager.swift). They were pushed without descriptive messages or PR numbers, which makes history less useful for review and bisecting.",
+   "evidence": "git log --since=2025-09-28 --format='%an|%s' | grep '|wip'",
+   "weight": 1
+  },
+  {
+   "id": "F11",
+   "fact": "Large, frequently edited central files are a risk. Shared/Strings/Strings.swift is about 2,000 lines (the L10n enum) and is touched by nearly every feature change. SwiftfinDefaults.swift (about 450 lines) is the central settings store. EpisodeMediaPlayerQueue.swift (about 560 lines, created in Sept 2025) is recent, heavily churned media-player code. These are likely spots for merge conflicts and regressions.",
+   "evidence": "Shared/Objects/MediaPlayerManager/Supplements/EpisodeMediaPlayerQueue.swift:1",
+   "weight": 1
+  },
+  {
+   "id": "F12",
+   "fact": "iOS (Swiftfin/) and tvOS (Swiftfin tvOS/) change in parallel: about 114 and 90 commits touch each tree. The two SwiftfinApp.swift files co-change (about 5 commits), so fixes often have to be mirrored across both platforms.",
+   "evidence": "Swiftfin/App/SwiftfinApp.swift:1",
+   "weight": 1
+  }
+ ],
+ "common_errors": [
+  "Reporting commit counts for the whole history, or for a window anchored to the real current date, instead of the 12 months ending at the newest commit (2026-09-28).",
+  "Treating Weblate translation commits as ordinary development activity, so that translators such as 'Translation expert' or tobylibo appear as major code owners, or claiming Localizable.strings files are code hotspots that point to buggy logic.",
+  "Counting 'Joe Kribs' (two emails) and 'Joe' as separate contributors, which undercounts Joe Kribs's share and can put Ethan Pippin in first place.",
+  "Naming Ethan Pippin as the main owner of Strings.swift or of the media player, or Joe Kribs as the owner of ServerConnectionManager and the server-connection work.",
+  "Inventing co-change pairs, such as iOS and tvOS view files changing together in most commits, without git evidence, or presenting pbxproj/Package.resolved coupling as a logical code dependency instead of a build/dependency-bump artifact.",
+  "Claiming the server-connection files (ServerConnectionManager, NetworkConnectionContext, ServerConnection) are long-standing, when they were added in June 2026.",
+  "Stating that activity declined over the year, when monthly commits actually rose to their peak in Jul–Sep 2026.",
+  "Claiming the project has many active code contributors, when two people wrote over 80% of the non-translation commits."
+ ]
+}

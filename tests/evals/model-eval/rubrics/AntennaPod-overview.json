@@ -1,0 +1,88 @@
+{
+ "facts": [
+  {
+   "id": "F1",
+   "fact": "AntennaPod is an open-source, GPL-3.0 podcast manager app for Android, distributed on Google Play and F-Droid. The application id / namespace is de.danoeh.antennapod, and the version at this snapshot is 3.12.1.",
+   "evidence": "README.md:10; app/build.gradle:9; app/build.gradle:16",
+   "weight": 3
+  },
+  {
+   "id": "F2",
+   "fact": "The main language is Java. Kotlin is turned off in the shared Android config (enableKotlin false), and the only Kotlin/Compose code is in the Wear OS companion app (:app-wearos). The build uses Gradle with a version catalog (AGP 9.x, compileSdk/targetSdk 36, minSdk 23, Java 21 source compatibility).",
+   "evidence": "common.gradle:3-9; common.gradle:39-41; gradle/libs.versions.toml:2; app-wearos/README.md:1-4",
+   "weight": 3
+  },
+  {
+   "id": "F3",
+   "fact": "The project is a Gradle multi-module build. Modules are grouped by layer: :app and :app-wearos; the leaf modules :event, :model and :system; and the :net:*, :parser:*, :playback:*, :storage:* and :ui:* module families, all declared in settings.gradle.",
+   "evidence": "settings.gradle:19-60",
+   "weight": 3
+  },
+  {
+   "id": "F4",
+   "fact": "Startup: PodcastApp.onCreate installs a crash handler, sets up the RxJava error handler and the default EventBus, then calls ClientConfigurator.initialize. ClientConfigurator initializes the DB and preferences and wires concrete implementations into interface modules through static setters (DownloadServiceInterface.setImpl, FeedUpdateManager.setInstance, AutoDownloadManager.setInstance, SynchronizationQueue.setInstance). This is a manual service-locator pattern, not a DI framework.",
+   "evidence": "app/src/main/java/de/danoeh/antennapod/PodcastApp.java:16-33; app/src/main/java/de/danoeh/antennapod/ClientConfigurator.java:42-53",
+   "weight": 3
+  },
+  {
+   "id": "F5",
+   "fact": "Download and sync are split into an interface module and an implementation module (e.g. :net:download:service-interface vs :net:download:service, :net:sync:service-interface vs :net:sync:service). Other modules can trigger downloads or sync without depending on the implementation.",
+   "evidence": "settings.gradle:28-34; net/download/service-interface/src/main/java/de/danoeh/antennapod/net/download/serviceinterface/DownloadServiceInterface.java:11-24",
+   "weight": 2
+  },
+  {
+   "id": "F6",
+   "fact": "Persistence uses raw SQLite through PodDBAdapter (a SQLiteOpenHelper subclass, database 'Antennapod.db', schema VERSION 3110000, migrations in DBUpgrader), not Room. Writes go through DBWriter on a single-threaded ExecutorService and return Futures, and reads go through DBReader plus cursor mappers.",
+   "evidence": "storage/database/src/main/java/de/danoeh/antennapod/storage/database/PodDBAdapter.java:57-58; storage/database/src/main/java/de/danoeh/antennapod/storage/database/PodDBAdapter.java:1581; storage/database/src/main/java/de/danoeh/antennapod/storage/database/DBWriter.java:56-69",
+   "weight": 3
+  },
+  {
+   "id": "F7",
+   "fact": "Playback is mid-migration. Media3PlaybackService (a Media3 MediaLibraryService wrapping ExoPlayer, optionally wrapped by CastPlayerWrapper) is the active service. The legacy PlaybackService (MediaBrowserServiceCompat) throws IllegalStateException in onCreate when BuildConfig.USE_MEDIA3_PLAYBACK_SERVICE is true, which common.gradle sets to true, and it is disabled in the manifest via placeholders.",
+   "evidence": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/Media3PlaybackService.java:83-120; playback/service/src/main/java/de/danoeh/antennapod/playback/service/PlaybackService.java:241-243; common.gradle:16-17; playback/service/src/main/AndroidManifest.xml:22",
+   "weight": 3
+  },
+  {
+   "id": "F8",
+   "fact": "The UI talks to playback through PlaybackController. Its static bindToMedia3Service() connects a Media3 MediaController for a short-lived call.",
+   "evidence": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/PlaybackController.java:49; playback/service/src/main/java/de/danoeh/antennapod/playback/service/PlaybackController.java:518",
+   "weight": 2
+  },
+  {
+   "id": "F9",
+   "fact": "Background work runs as WorkManager Workers: FeedUpdateWorker, EpisodeDownloadWorker, SyncService (also a Worker, despite its name), AutomaticDatabaseExportWorker and DatabaseMaintenanceWorker.",
+   "evidence": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/FeedUpdateWorker.java:49; net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/episode/EpisodeDownloadWorker.java:45; net/sync/service/src/main/java/de/danoeh/antennapod/net/sync/service/SyncService.java:54",
+   "weight": 2
+  },
+  {
+   "id": "F10",
+   "fact": "Components communicate through GreenRobot EventBus (event POJOs in the :event module) plus RxJava 3 for async work. Networking uses OkHttp through the shared AntennapodHttpClient in :net:common, and images load with Glide.",
+   "evidence": "event/README.md:1-4; gradle/libs.versions.toml:66-69; app/src/main/java/de/danoeh/antennapod/ClientConfigurator.java:54-55",
+   "weight": 2
+  },
+  {
+   "id": "F11",
+   "fact": "There are two product flavors, 'free' and 'play' (dimension 'market'). Chromecast (:playback:cast) and Wear OS communication are only functional in the play flavor; the free flavor has no-op stubs, e.g. a separate free CastPlayerWrapper.",
+   "evidence": "playFlavor.gradle:1-11; playback/cast/src/free/java/de/danoeh/antennapod/playback/cast/CastPlayerWrapper.java; app/build.gradle:67",
+   "weight": 2
+  },
+  {
+   "id": "F12",
+   "fact": "Quality gates are strict: javac runs with -Werror, Android lint uses warningsAsErrors/abortOnError, and Checkstyle (config/checkstyle) and SpotBugs are wired into lint. All user-visible strings must live in the :ui:i18n module (translated through Weblate), and only the English values/strings.xml may be edited.",
+   "evidence": "common.gradle:43-49; common.gradle:60-66; common.gradle:92-130; AGENTS.md:10-11",
+   "weight": 1
+  }
+ ],
+ "common_errors": [
+  "Claiming the app is written mainly in Kotlin or uses Jetpack Compose throughout (Kotlin/Compose are only in :app-wearos; enableKotlin is false in common.gradle)",
+  "Claiming the database uses Room (it uses raw SQLite via PodDBAdapter/SQLiteOpenHelper)",
+  "Claiming dependency injection is done with Dagger/Hilt/Koin (wiring is manual static setters in ClientConfigurator)",
+  "Describing PlaybackService as the active playback service (it throws on creation; Media3PlaybackService is active)",
+  "Saying the app uses Retrofit for networking (it uses OkHttp directly)",
+  "Saying the app is MVVM with LiveData/ViewModels throughout (the phone app is mostly Fragments + EventBus + RxJava)",
+  "Claiming feed parsing uses XmlPullParser or a third-party RSS library (it is a SAX-based FeedHandler)",
+  "Stating it is a single-module app or placing all logic inside :app",
+  "Claiming SyncService is an Android Service (it extends WorkManager's Worker)",
+  "Stating the license is Apache/MIT (it is GPL-3.0)"
+ ]
+}

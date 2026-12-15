@@ -1,0 +1,26 @@
+{
+ "facts": {
+  "F1": 0.5,
+  "F2": 1,
+  "F3": 0.5,
+  "F4": 1,
+  "F5": 0.5,
+  "F6": 1,
+  "F7": 0.5,
+  "F8": 1,
+  "F9": 0.5,
+  "F10": 1,
+  "F11": 0.5,
+  "F12": 0
+ },
+ "errors": [
+  {
+   "claim": "Monthly commit volume peaked in March 2026 at 92 commits",
+   "why": "git log shows 97 commits in 2026-03."
+  }
+ ],
+ "extra_value": "It anchors the window on the newest commit date and lines up release tags with the commit timeline. It correctly flags auth fixes that are not yet released after v2.3.3 (2026-07-24), points out that internal/googlereader has no handler_test.go, and identifies the integrations co-change cluster across five layers.",
+ "usefulness": 8,
+ "coverage": 0.714,
+ "judge_cost": 0.2939138
+}

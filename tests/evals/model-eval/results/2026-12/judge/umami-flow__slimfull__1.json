@@ -1,0 +1,26 @@
+{
+ "facts": {
+  "F1": 0,
+  "F2": 0.5,
+  "F3": 0.5,
+  "F4": 1,
+  "F5": 0.5,
+  "F6": 0.5,
+  "F7": 0.5,
+  "F8": 1,
+  "F9": 0,
+  "F10": 1,
+  "F11": 0.5,
+  "F12": 0.5
+ },
+ "errors": [
+  {
+   "claim": "In the 2FA verify route the order is rate limit → TOTP or backup code → replay check",
+   "why": "The replay check (isOtpReplayed) runs before verifyTotp, and only on the TOTP path. It does not run after verification. This is a minor ordering inaccuracy."
+  }
+ ],
+ "extra_value": "It correctly notes two security issues the rubric doesn't cover: an unknown username skips bcrypt, so response timing can reveal whether a username exists, and legacy tokens without a pwd fingerprint are still accepted (auth.ts:98). Its citations for auth.ts:83, auth.ts:98, auth.ts:149 and user.ts:60 are all accurate.",
+ "usefulness": 6,
+ "coverage": 0.567,
+ "judge_cost": 0.3037768
+}

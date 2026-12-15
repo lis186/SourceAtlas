@@ -1,0 +1,79 @@
+{
+ "facts": [
+  {
+   "fact": "The iOS deployment target today is 18.6. It is set as IPHONEOS_DEPLOYMENT_TARGET = 18.6 in four build configurations in project.pbxproj: the project-level Debug and Release configs and the 'Swiftfin iOS' target's Debug and Release configs. All four need to change to 26.0.",
+   "evidence": "Swiftfin.xcodeproj/project.pbxproj:1028, 1089, 1122, 1162",
+   "weight": 3,
+   "id": "F1"
+  },
+  {
+   "fact": "The tvOS target already requires tvOS 26.1 (TVOS_DEPLOYMENT_TARGET = 26.1), so the change only affects iOS. The tvOS app already runs on 26-era APIs.",
+   "evidence": "Swiftfin.xcodeproj/project.pbxproj:936, 966",
+   "weight": 2,
+   "id": "F2"
+  },
+  {
+   "fact": "The code has about 57 runtime checks of the form `#available(iOS 26…)` or `#unavailable(iOS 26…)`, spread over roughly 47 Swift files. Most are in Swiftfin/Views/AdminDashboardView and ItemEditorView. They all become removable, including the `#unavailable(iOS 26.0)` refresh spinner in ContentGroupView. There are no checks for older iOS versions (such as 16, 17 or 18) in app code.",
+   "evidence": "Shared/Views/ContentGroupView.swift:133; Swiftfin/Views/AdminDashboardView/ServerUsers/ServerUsersView/ServerUsersView.swift:76",
+   "weight": 3,
+   "id": "F3"
+  },
+  {
+   "fact": "Removing the checks is not a blind mechanical change, because shared code gates Liquid Glass with `#available(iOS 26.0, *), UIDevice.supportsLiquidGlass`. On iOS, `supportsLiquidGlass` just reduces to `#available(iOS 26)` and becomes always true. On tvOS it is false for Apple TV HD and 4K 1st-gen (AppleTV5,3 / AppleTV6,2). So the `#available` part can be dropped, but the `supportsLiquidGlass` check and its legacy fallback must stay for tvOS.",
+   "evidence": "Shared/Extensions/UIDevice.swift:30-47; Shared/Extensions/ViewExtensions/Backport/GlassEffect.swift:100",
+   "weight": 3,
+   "id": "F4"
+  },
+  {
+   "fact": "The Backport layer contains `if #available(iOS 26.0, *)` branches and `@available(iOS 26.0, tvOS 26.0, *)` annotations that can be simplified. Because the legacy glass fallback is still needed for older Apple TVs (see F4), these can mostly be simplified rather than deleted outright. Relevant pieces: `Backport.scrollEdgeEffectStyle`, `BackportGlassEffectModifier.glassBody`, the native body of the glass button style, `ScrollEdgeEffectStyle.swiftUIValue`, `OverlayButtonStyle` and `SupplementActionButtonStyle`. There are about 5 such `@available(iOS 26…)` annotations.",
+   "evidence": "Shared/Extensions/ViewExtensions/Backport/Backport.swift:45; Shared/Extensions/ViewExtensions/Backport/ScrollEdgeEffectStyle.swift:17; Shared/Components/ButtonStyles/BackportGlassButtonStyles.swift:86-93",
+   "weight": 2,
+   "id": "F5"
+  },
+  {
+   "fact": "Some iOS-only fallback code becomes dead once the target is iOS 26. NavigationBarDrawerModifier uses `.safeAreaBar(edge: .top)` on iOS 26 and otherwise falls back to a UIKit NavigationBarDrawerView, which can then be deleted. Other fallbacks that go away: the pre-26 `xmark.circle.fill` close button (replaced by `Button(role: .close)`), `role: .confirm` save buttons that currently fall back to `.backport.buttonStyle(.glassProminent)`, the `cell.layer.cornerRadius` fallback to `cornerConfiguration`, and the `.circle` SF Symbol variants (for example `ellipsis.circle`).",
+   "evidence": "Swiftfin/Extensions/View/Modifiers/NavigationBarDrawerButtons/NavigationBarDrawerModifier.swift:38-54; Swiftfin/Extensions/View/Modifiers/NavigationBarCloseButton.swift:23; Swiftfin/Extensions/View/View-iOS.swift:66; Swiftfin/Views/ResetUserPasswordView.swift:161",
+   "weight": 2,
+   "id": "F6"
+  },
+  {
+   "fact": "Deprecated APIs still in use: `NavigationView` in PhotoPickerModifier (replace with `NavigationStack`), and `UIScreen.main.brightness` in the video player pan gesture, which is deprecated since iOS 16 (use the window scene's screen instead). The Info.plist also sets `UIRequiresFullScreen`, which iOS 26 deprecates or ignores for iPad windowing.",
+   "evidence": "Swiftfin/Extensions/View/Modifiers/PhotoPickerModifier.swift:48; Swiftfin/Views/VideoPlayer/Gestures/VideoPlayerContainerView+PanGesture.swift:208,232; Swiftfin/Resources/Info.plist:91",
+   "weight": 2,
+   "id": "F7"
+  },
+  {
+   "fact": "The two local Swift packages, PreferencesView and SwiftfinMacros, still declare `platforms: [.iOS(.v16), .tvOS(.v16)]`. They should be bumped to match the new target.",
+   "evidence": "PreferencesView/Package.swift:7-9; SwiftfinMacros/Package.swift:8-10",
+   "weight": 2,
+   "id": "F8"
+  },
+  {
+   "fact": "Third-party dependencies come in through SPM in project.pbxproj, so compatibility has to be checked per package. Examples: SwiftUI-Introspect 27.0.0, CoreStore pinned exactly to 9.2.0, SwiftVLC pinned exactly to 1.0.0, MPVUI pinned exactly to 0.1.1, LNPopupUI 2.x, and CollectionVGrid and CollectionHStack tracking the `main` branch. Raising the minimum target doesn't break any of them because their minimums are lower, but the exact pins and branch pins are worth reviewing. Google Cast is a separate binary SDK (4.8.3) listed in ChromeCastFramework.json.",
+   "evidence": "Swiftfin.xcodeproj/project.pbxproj:1226-1229, 1290-1293, 1306-1309, 1274-1277; ChromeCastFramework.json:2",
+   "weight": 2,
+   "id": "F9"
+  },
+  {
+   "fact": "SwiftUI-Introspect calls use version ranges starting at iOS 15 or 18, for example `.iOS(.v18...)` and `.iOS(.v15...)`. These still work after the bump but can be narrowed to `.v26...`, the way the tvOS-only calls already are.",
+   "evidence": "Swiftfin/Extensions/View/View-iOS.swift:65; Shared/Components/EPG/Body/Components/EPGChannelColumn.swift:74; Shared/Views/EPGView/EPGContentView.swift:108",
+   "weight": 1,
+   "id": "F10"
+  },
+  {
+   "fact": "CI already builds with Xcode 26.6 on macos-26 runners, so no toolchain change is needed for the bump. Both Xcode targets still use SWIFT_VERSION = 5.0, which leaves a Swift 6 language-mode migration as a separate, optional opportunity.",
+   "evidence": ".github/workflows/ci.yml:24,27; Swiftfin.xcodeproj/project.pbxproj:934",
+   "weight": 1,
+   "id": "F11"
+  }
+ ],
+ "common_errors": [
+  "Claiming the current iOS minimum is 16.0 or 17.0 (for example by reading the local Package.swift files) instead of 18.6 from project.pbxproj.",
+  "Saying tvOS also needs raising, or reporting tvOS as 17 or 18, when it is already 26.1.",
+  "Recommending that UIDevice.supportsLiquidGlass and every legacy glass fallback be deleted, which ignores that the older Apple TV HD and 4K 1st-gen devices run tvOS 26 without Liquid Glass.",
+  "Inventing removable checks for iOS 16, 17 or 18 (such as `#available(iOS 17, *)`) that don't exist in app code.",
+  "Treating the app's custom `UIApplication.keyWindow` extension (built from connectedScenes) as the deprecated UIKit keyWindow API.",
+  "Assuming dependencies are managed with CocoaPods or Carthage, or citing a Podfile, instead of SPM packages declared in project.pbxproj.",
+  "Counting the fastlane/swift `@available(macOS …)` annotations as iOS availability checks to remove."
+ ]
+}

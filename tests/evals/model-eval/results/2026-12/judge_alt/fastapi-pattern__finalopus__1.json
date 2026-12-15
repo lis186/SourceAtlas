@@ -1,0 +1,21 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 1,
+  "F4": 1,
+  "F5": 1,
+  "F6": 1,
+  "F7": 1,
+  "F8": 1,
+  "F9": 1,
+  "F10": 1,
+  "F11": 0,
+  "F12": 1
+ },
+ "errors": [],
+ "extra_value": "Beyond the rubric, the answer gives practical contributor guidance that checks out against the repo: the 100% coverage gate and its omit list, the ignored B008 rule and the per-file F821 ignores, the xfail on tutorial008_an before Python 3.14, the Depends() shortcut that falls back to the type annotation, the assert against declaring Depends in both Annotated and the default value, the two exit stacks set up in routing.py, and a step-by-step recipe for adding a new Depends option to the engine.",
+ "usefulness": 9,
+ "coverage": 0.96,
+ "judge_cost": 0.3227934
+}

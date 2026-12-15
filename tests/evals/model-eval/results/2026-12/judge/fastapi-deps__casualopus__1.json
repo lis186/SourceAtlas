@@ -1,0 +1,21 @@
+{
+ "facts": {
+  "F1": 0.5,
+  "F2": 1,
+  "F3": 1,
+  "F4": 0.5,
+  "F5": 0.5,
+  "F6": 1,
+  "F7": 0.5,
+  "F8": 0.5,
+  "F9": 0,
+  "F10": 1,
+  "F11": 0.5,
+  "F12": 0.5
+ },
+ "errors": [],
+ "extra_value": "Explains the runtime data flow well: request validation goes through ModelField.validate, which calls validate_python with from_attributes=True, and responses are serialized with dump_json directly to bytes. It also notes that validation and serialization schema modes are separate in OpenAPI.",
+ "usefulness": 6,
+ "coverage": 0.648,
+ "judge_cost": 0.2973964
+}

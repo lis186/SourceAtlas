@@ -1,0 +1,21 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 1,
+  "F4": 1,
+  "F5": 1,
+  "F6": 0.5,
+  "F7": 1,
+  "F8": 1,
+  "F9": 1,
+  "F10": 1,
+  "F11": 1,
+  "F12": 1
+ },
+ "errors": [],
+ "extra_value": "The answer lists further socket-manager subscribers that were checked and are accurate: ServerTasksViewModel:58 and PlaybackInformationSupplement:288. It also points out that permission helpers return false when there is no session, while requireUserSession throws. Finally, it suggests adding unit tests that use a stub UserSessionService before making the change.",
+ "usefulness": 9,
+ "coverage": 0.966,
+ "judge_cost": 0.3431812
+}

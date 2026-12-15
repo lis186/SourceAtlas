@@ -1,0 +1,88 @@
+{
+ "facts": [
+  {
+   "id": "F1",
+   "fact": "The history window (newest commit 2026-09-21, going back to about 2025-09-21) holds about 512 commits, none of them merge commits, from about 48 distinct author names. Activity peaks in March 2026 (~97 commits) and May 2026 (~80), then drops sharply in August and September 2026 (~14 and ~6).",
+   "evidence": "git log --since=2025-09-21 HEAD (512 commits; monthly: 2026-03=97, 2026-05=80, 2026-08=14, 2026-09=6)",
+   "weight": 2
+  },
+  {
+   "id": "F2",
+   "fact": "The most-changed files are go.mod (~74 commits) and go.sum (~71). This churn is almost entirely dependabot dependency bumps (70 of the 74 go.mod commits), so it is not real code churn. A good answer points this out or filters it out.",
+   "evidence": "go.mod:1 (git log -- go.mod: 70 of 74 commits by dependabot[bot])",
+   "weight": 3
+  },
+  {
+   "id": "F3",
+   "fact": "The top code hotspot is internal/reader/sanitizer/sanitizer.go (~34 commits), with its test file sanitizer_test.go at ~16. This is the security-sensitive HTML sanitizer (SanitizeHTML), and jvoisin is its main contributor.",
+   "evidence": "internal/reader/sanitizer/sanitizer.go:165",
+   "weight": 3
+  },
+  {
+   "id": "F4",
+   "fact": "Other top code hotspots: internal/googlereader/handler.go (~25 commits; a ~1300-line file), internal/database/migrations.go (~20), internal/storage/entry_query_builder.go (~16), internal/reader/subscription/finder.go (~15), internal/api/entry_handlers.go (~15) and internal/storage/entry.go (~14).",
+   "evidence": "internal/googlereader/handler.go:1; internal/database/migrations.go:16",
+   "weight": 3
+  },
+  {
+   "id": "F5",
+   "fact": "Strongest temporal coupling: go.mod and go.sum (~70 co-commits). The strongest code pairs are sanitizer.go with sanitizer_test.go (~12), then urllib/url.go with url_test.go (~9) and config/options.go with options_parsing_test.go (~9). The code pairs are mostly implementation files changing together with their tests.",
+   "evidence": "internal/reader/sanitizer/sanitizer_test.go:1; internal/config/options.go:1",
+   "weight": 3
+  },
+  {
+   "id": "F6",
+   "fact": "The locale translation JSON files (internal/locale/translations/*.json, about 13–16 commits each) change together as a group, because adding a feature means adding strings to every locale. pl_PL.json is the most-changed at ~16.",
+   "evidence": "internal/locale/translations/pl_PL.json:1",
+   "weight": 2
+  },
+  {
+   "id": "F7",
+   "fact": "Other notable co-change clusters: config/options.go and options_parsing_test.go change together with the man page miniflux.1 (~6 each). The feed parser adapters change together: json/adapter.go with rss/adapter.go (~7), and atom_03 with atom_10 (~6). The integrations stack also changes together: storage/integration.go, ui/form/integration.go, ui/integration_show.go and templates/views/integrations.html (~5–6). So do the packaging workflows: debian_packages.yml, rpm_packages.yml, docker.yml and build_binaries.yml (~8–9).",
+   "evidence": "miniflux.1:1; internal/ui/form/integration.go:1",
+   "weight": 2
+  },
+  {
+   "id": "F8",
+   "fact": "Frédéric Guillot (the maintainer) is the top contributor. His three identities (323546+fguillot noreply, f@miniflux.net and 'Fred') total ~210 commits. jvoisin / Julien Voisin is second with ~122. dependabot[bot] has ~89, then gudvinr with ~24. The maintainer's identities must be merged to count him correctly.",
+   "evidence": "git shortlog -sne --since=2025-09-21 HEAD",
+   "weight": 3
+  },
+  {
+   "id": "F9",
+   "fact": "Knowledge map by area: Guillot dominates internal/ui (~54 of 93 commits), internal/api (~27 of 39), internal/googlereader (~20 of 33) and internal/config. jvoisin leads internal/reader (~58 vs ~48 for Guillot) and the sanitizer (~25 of 49). internal/storage is shared (Guillot ~24, jvoisin ~20, gudvinr ~6). dependabot drives .github/workflows and go.mod.",
+   "evidence": "internal/ui/ui.go:1; internal/reader/sanitizer/sanitizer.go:1",
+   "weight": 2
+  },
+  {
+   "id": "F10",
+   "fact": "Risk: the project depends on essentially two people, a low bus factor. Guillot and jvoisin together account for about two-thirds of the non-bot commits. Several areas (API, Google Reader, UI) are overwhelmingly one person.",
+   "evidence": "git shortlog -sne --since=2025-09-21 HEAD",
+   "weight": 2
+  },
+  {
+   "id": "F11",
+   "fact": "Risk: there is a stream of recent auth/security fixes across webauthn/passkeys, OAuth2, googlereader tokens, DISABLE_LOCAL_AUTH, and timing leaks. Examples include commits 76889f08 'enforce DISABLE_LOCAL_AUTH on the API' and 589659ff 'googlereader: reject auth tokens when no password is set'. internal/ui/webauthn.go alone had ~12 commits. This marks authentication as a high-risk, high-churn area.",
+   "evidence": "internal/ui/webauthn.go:1; internal/googlereader/handler.go:1",
+   "weight": 2
+  },
+  {
+   "id": "F12",
+   "fact": "The commit mix is dominated by fixes and refactors: roughly 128 fix, 112 refactor, 90 build, 79 feat and 58 perf. There was a major refactor during the window: removing the gorilla/mux dependency (March 2026), followed by gudvinr's storage query-builder refactors (May 2026). These touched handler.go and the storage files.",
+   "evidence": "internal/storage/entry_query_builder.go:1 (commits f0328588, 95f5f1e7)",
+   "weight": 1
+  }
+ ],
+ "common_errors": [
+  "Ranking go.mod/go.sum as the riskiest code hotspots without noting they are dependabot dependency bumps",
+  "Treating Frédéric Guillot, f@miniflux.net and 'Fred' as three different contributors, which understates his share (~210 commits)",
+  "Reporting jvoisin and 'Julien Voisin' as separate people",
+  "Claiming internal/ui/ui.go or a template file is the #1 code hotspot instead of internal/reader/sanitizer/sanitizer.go",
+  "Using today's calendar date (Sept 29) instead of the newest commit date, or counting commits by all-time history rather than the 12-month window",
+  "Listing translation JSON co-changes as the strongest meaningful code coupling while missing sanitizer.go and sanitizer_test.go",
+  "Claiming merge-commit or PR-based workflows are visible in history (there are zero merge commits in the window)",
+  "Saying dependabot is a major knowledge holder for application areas like reader or storage",
+  "Inventing hotspot counts or contributor names not present in git log (e.g., citing files like internal/http/router.go as top changed)",
+  "Stating activity is increasing, when commit volume actually declined sharply in Aug–Sep 2026"
+ ]
+}

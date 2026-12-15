@@ -1,0 +1,30 @@
+{
+ "facts": {
+  "F1": 0,
+  "F2": 0.5,
+  "F3": 0.5,
+  "F4": 0.5,
+  "F5": 0.5,
+  "F6": 0.5,
+  "F7": 0.5,
+  "F8": 0,
+  "F9": 0.5,
+  "F10": 0.5,
+  "F11": 0,
+  "F12": 0
+ },
+ "errors": [
+  {
+   "claim": "The answer analyzes 432 commits as the last-12-month history (for example go.mod 52, go.sum 49, sanitizer.go 28, migrations.go 14, dependabot 61).",
+   "why": "All of these numbers match a window starting 2025-12-15, which is today's date minus 12 months. The newest commit is 2026-09-21, so the correct window starts 2025-09-21 and holds 512 commits (go.mod 74, sanitizer.go 34, migrations.go 20, dependabot 89). Because activity stopped in September, the answer covers only about 9 months of real activity."
+  },
+  {
+   "claim": "internal/ui: Frédéric Guillot has 47 of about 68 recent commits; internal/api: 25 of about 34.",
+   "why": "In the answer's own window, internal/ui has 80 commits and internal/api has 38, so the denominators are understated."
+  }
+ ],
+ "extra_value": "The answer weights hotspots by LOC × revisions, which correctly shows googlereader/handler.go (1312 LOC) as a refactoring target. It also flags the atom_03/atom_10 adapter coupling as possible duplicated logic, and it correctly notes the Fred/Frédéric and jvoisin/Julien Voisin identity duplicates.",
+ "usefulness": 5,
+ "coverage": 0.357,
+ "judge_cost": 0.32728460000000004
+}

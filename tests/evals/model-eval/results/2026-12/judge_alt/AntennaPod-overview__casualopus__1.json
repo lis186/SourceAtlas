@@ -1,0 +1,30 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 1,
+  "F4": 0.5,
+  "F5": 0.5,
+  "F6": 1,
+  "F7": 0.5,
+  "F8": 0.5,
+  "F9": 0.5,
+  "F10": 0.5,
+  "F11": 0.5,
+  "F12": 0.5
+ },
+ "errors": [
+  {
+   "claim": "playback:service is described as 'a Media3 MediaLibraryService'",
+   "why": "playback/service holds both the legacy PlaybackService (MediaBrowserServiceCompat) and Media3PlaybackService. Describing it as Media3 only is incomplete and matches a listed common error."
+  },
+  {
+   "claim": "MainActivity hosts the mini player (ExternalPlayerFragment) as a bottom sheet",
+   "why": "This is a minor imprecision. The bottom sheet in MainActivity holds AudioPlayerFragment, and AudioPlayerFragment embeds ExternalPlayerFragment as its collapsed mini-player."
+  }
+ ],
+ "extra_value": "It gives an accurate summary of the AGENTS.md contributor rules (minimal diffs, strings only in ui/i18n values/strings.xml, the exact build and checkstyle commands, PR/issue templates, no commits to develop/master), the free/play source sets, the config/ checkstyle+spotbugs setup and the system module's utils, all of which check out against the repo.",
+ "usefulness": 7,
+ "coverage": 0.704,
+ "judge_cost": 0.34710979999999997
+}

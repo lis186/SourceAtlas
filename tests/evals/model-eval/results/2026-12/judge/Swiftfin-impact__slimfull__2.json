@@ -1,0 +1,21 @@
+{
+ "facts": {
+  "F1": 0.5,
+  "F2": 1,
+  "F3": 0,
+  "F4": 1,
+  "F5": 1,
+  "F6": 0.5,
+  "F7": 1,
+  "F8": 0,
+  "F9": 0.5,
+  "F10": 0.5,
+  "F11": 0,
+  "F12": 0.5
+ },
+ "errors": [],
+ "extra_value": "It gives verified call-site citations, such as the 27 currentUserSession lookups across 20 files, the weak var lines, PagingLibrary:15, MediaPlayerItem+Build:39/190 and the BaseItemDto policy chains; counts usage per member (client, user, server); and confirms that no Objective-C interop is involved.",
+ "usefulness": 6,
+ "coverage": 0.569,
+ "judge_cost": 0.34119279999999996
+}

@@ -1,0 +1,87 @@
+{
+ "facts": [
+  {
+   "id": "F1",
+   "fact": "The repository is AntennaPod, an open-source (GPL-3.0) podcast manager/player app for Android, distributed via Google Play and F-Droid.",
+   "evidence": "README.md:9",
+   "weight": 3
+  },
+  {
+   "id": "F2",
+   "fact": "It is a multi-module Gradle project; settings.gradle declares about 40 modules, grouped under top-level folders app, app-wearos, event, model, system, net/*, parser/*, playback/*, storage/* and ui/*.",
+   "evidence": "settings.gradle:19-60",
+   "weight": 3
+  },
+  {
+   "id": "F3",
+   "fact": "The :app module is the main application. It integrates all the feature modules and holds the app-specific screens (MainActivity, SplashActivity, ui/screen/* fragments such as queue, inbox, subscriptions and feed). PodcastApp initializes the app, and ClientConfigurator wires service implementations into their interfaces at startup (DownloadServiceInterface, FeedUpdateManager, AutoDownloadManager, SynchronizationQueue).",
+   "evidence": "app/src/main/java/de/danoeh/antennapod/ClientConfigurator.java:31-58",
+   "weight": 3
+  },
+  {
+   "id": "F4",
+   "fact": "Many features are split into an interface module and an implementation module (for example net:download:service-interface vs net:download:service, and net:sync:service-interface vs net:sync:service). The implementations are injected at runtime through static setImpl/setInstance calls.",
+   "evidence": "app/src/main/java/de/danoeh/antennapod/ClientConfigurator.java:50-53",
+   "weight": 2
+  },
+  {
+   "id": "F5",
+   "fact": "Persistence in storage:database uses raw SQLite through PodDBAdapter/PodDBHelper, not Room. The database is Antennapod.db, and DBReader, DBWriter and DBUpgrader handle access and migrations. Settings live in storage:preferences, which wraps SharedPreferences (UserPreferences and similar).",
+   "evidence": "storage/database/src/main/java/de/danoeh/antennapod/storage/database/PodDBAdapter.java:57",
+   "weight": 3
+  },
+  {
+   "id": "F6",
+   "fact": "The :model module holds plain Java data classes such as Feed, FeedItem, FeedMedia and Chapter, with no Android dependencies. The :event module holds GreenRobot EventBus event classes, which are used for communication between components.",
+   "evidence": "model/README.md:3",
+   "weight": 2
+  },
+  {
+   "id": "F7",
+   "fact": "Feed parsing happens in parser:feed. FeedHandler/SyndHandler parse RSS 2.0 and Atom feeds, with namespace handlers for iTunes, Podcast Index, Media RSS, Dublin Core, Simple Chapters and similar. The separate parser:media and parser:transcript modules handle media files and transcripts.",
+   "evidence": "parser/feed/src/main/java/de/danoeh/antennapod/parser/feed/namespace/Itunes.java:1",
+   "weight": 2
+  },
+  {
+   "id": "F8",
+   "fact": "Networking uses OkHttp, configured centrally in net:common (AntennapodHttpClient). Feed refreshes and episode downloads run as WorkManager workers (FeedUpdateWorker, EpisodeDownloadWorker) in net:download:service.",
+   "evidence": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/FeedUpdateWorker.java:49",
+   "weight": 2
+  },
+  {
+   "id": "F9",
+   "fact": "Playback is in playback:service. It contains a legacy PlaybackService (a MediaBrowserServiceCompat) alongside a newer Media3PlaybackService (a Media3 MediaLibraryService). The UI controls playback through PlaybackController, and Chromecast support is in playback:cast.",
+   "evidence": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/Media3PlaybackService.java:83",
+   "weight": 2
+  },
+  {
+   "id": "F10",
+   "fact": "Subscription and episode-state sync supports gpodder.net (GpodnetService) and Nextcloud (NextcloudSyncService), both behind the ISyncService interface. SyncService and SynchronizationQueueImpl are in net:sync:service.",
+   "evidence": "net/sync/gpoddernet/src/main/java/de/danoeh/antennapod/net/sync/gpoddernet/GpodnetService.java:1",
+   "weight": 2
+  },
+  {
+   "id": "F11",
+   "fact": "The phone app is written almost entirely in Java (about 630 .java files). The only Kotlin code is the :app-wearos companion Wear OS app (14 .kt files, Jetpack Compose), which talks to the phone over the Wear DataLayer API using net:sync:wear-interface.",
+   "evidence": "app-wearos/README.md:1-6",
+   "weight": 2
+  },
+  {
+   "id": "F12",
+   "fact": "Build facts: compileSdk/targetSdk 36 and minSdk 23 (set in common.gradle), version 3.12.1, applicationId de.danoeh.antennapod (debug builds add the .debug suffix), and two product flavors, free and play, on the 'market' dimension. All user-visible strings are centralized in :ui:i18n, which has many translated values-* folders.",
+   "evidence": "common.gradle:2-7; app/build.gradle:15-16; playFlavor.gradle:2-9",
+   "weight": 1
+  }
+ ],
+ "common_errors": [
+  "Claiming the app is written primarily in Kotlin or uses Jetpack Compose for the main phone UI (only app-wearos uses Kotlin/Compose)",
+  "Claiming the database uses Room",
+  "Describing it as a single-module app or a typical MVVM app with a ViewModel/repository layer and Hilt/Dagger dependency injection (DI is done by manual static setImpl/setInstance in ClientConfigurator)",
+  "Claiming networking uses Retrofit or Volley instead of OkHttp",
+  "Claiming playback is only Media3/ExoPlayer, or only the legacy service, without noting that both PlaybackService and Media3PlaybackService exist",
+  "Claiming it is an iOS, cross-platform or React Native app",
+  "Saying the free/play flavors are paid vs free versions (the app is free in both; play adds Google Play Services features such as Cast and Wear)",
+  "Saying background work uses JobScheduler/AlarmManager or AsyncTask rather than WorkManager workers",
+  "Claiming it uses LiveData/Kotlin Flow for app-wide events instead of GreenRobot EventBus plus RxJava"
+ ]
+}

@@ -1,0 +1,87 @@
+{
+ "facts": [
+  {
+   "id": "F1",
+   "fact": "The app already targets API 36: the shared common.gradle sets compileSdk 36 and targetSdk 36, so the 'raise' is already done for the main app. The answer should say this rather than treat 36 as a future bump.",
+   "evidence": "common.gradle:2, common.gradle:7",
+   "weight": 3
+  },
+  {
+   "id": "F2",
+   "fact": "minSdk is 23 for the modules that apply common.gradle (the phone app and libraries). The Wear OS app overrides it to minSdk 25 and also sets targetSdk 36 explicitly.",
+   "evidence": "common.gradle:6, app-wearos/build.gradle:15-16",
+   "weight": 3
+  },
+  {
+   "id": "F3",
+   "fact": "The move from 35 to 36 was already made in commit a0252f17e ('Upgrade target API version', #8286). That commit also moved Java source/target compatibility from 17 to 21, Robolectric from 4.14 to 4.16, SpotBugs from 4.2.3 to 4.8.6, and the CI emulator matrix from API 35 to 36.",
+   "evidence": "common.gradle:40-41, gradle/libs.versions.toml:78, .github/workflows/checks.yml:119",
+   "weight": 2
+  },
+  {
+   "id": "F4",
+   "fact": "Both video player activities lock orientation with android:screenOrientation=\"sensorLandscape\", and lint is suppressed there with tools:ignore=\"DiscouragedApi\". When targeting API 36, Android 16 ignores orientation, resizability and aspect-ratio restrictions on large screens (sw>=600dp), so these activities are affected.",
+   "evidence": "app/src/main/AndroidManifest.xml:172, app/src/main/AndroidManifest.xml:188",
+   "weight": 3
+  },
+  {
+   "id": "F5",
+   "fact": "Edge-to-edge is mandatory from API 35, and API 36 removes the windowOptOutEdgeToEdgeEnforcement opt-out. The app already handles edge-to-edge in code: MainActivity and EchoActivity call WindowCompat.setDecorFitsSystemWindows(window, false) and apply systemBars insets. The themes in ui/common styles.xml still set android:statusBarColor and navigationBarColor, which are deprecated and ignored under enforced edge-to-edge.",
+   "evidence": "app/src/main/java/de/danoeh/antennapod/activity/MainActivity.java:125, ui/echo/src/main/java/de/danoeh/antennapod/ui/echo/EchoActivity.java:49, ui/common/src/main/res/values/styles.xml:8-9",
+   "weight": 2
+  },
+  {
+   "id": "F6",
+   "fact": "Predictive back is enabled in the manifest with android:enableOnBackInvokedCallback=\"true\", and the code uses androidx OnBackPressedCallback (MainActivity, SelectableAdapter, BottomSheetBackPressedCallback). VideoplayerActivity still calls the deprecated onBackPressed() directly on an ESC/F key press. On API 36, onBackPressed and KEYCODE_BACK dispatch are no longer invoked for back gestures.",
+   "evidence": "app/src/main/AndroidManifest.xml:43, app/src/main/java/de/danoeh/antennapod/ui/screen/playback/video/VideoplayerActivity.java:552, ui/common/src/main/java/de/danoeh/antennapod/ui/common/BottomSheetBackPressedCallback.java:11",
+   "weight": 2
+  },
+  {
+   "id": "F7",
+   "fact": "Deprecated system UI APIs are still in use: View.setSystemUiVisibility with SYSTEM_UI_FLAG_* flags and WindowManager FLAG_FULLSCREEN in the video players. The replacement is WindowInsetsControllerCompat (hide/show of systemBars with BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE).",
+   "evidence": "app/src/main/java/de/danoeh/antennapod/ui/screen/playback/video/Media3VideoPlayerActivity.java:131-136, app/src/main/java/de/danoeh/antennapod/ui/screen/playback/video/VideoplayerActivity.java:325-328",
+   "weight": 2
+  },
+  {
+   "id": "F8",
+   "fact": "Untyped Intent.getParcelableExtra(String) is deprecated since API 33 and is used in the playback service code (PlaybackService, MediaButtonReceiver, MediaLibrarySessionCallback). The replacement is IntentCompat.getParcelableExtra(intent, key, Class), which the Wear OS app already uses for getSerializableExtra.",
+   "evidence": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/PlaybackService.java:542, playback/service/src/main/java/de/danoeh/antennapod/playback/service/MediaButtonReceiver.java:30, app-wearos/src/main/java/de/danoeh/antennapod/wearos/EpisodeDetailActivity.kt:55",
+   "weight": 1
+  },
+  {
+   "id": "F9",
+   "fact": "The foreground services already declare foregroundServiceType=\"mediaPlayback\" and hold the FOREGROUND_SERVICE_MEDIA_PLAYBACK permission, for both the legacy PlaybackService and Media3PlaybackService (switched via the oldServiceEnabled/newServiceEnabled placeholders). Background work such as feed updates, downloads, sync and database export runs through WorkManager with expedited requests, so API 36 JobScheduler quota changes are the relevant concern.",
+   "evidence": "playback/service/src/main/AndroidManifest.xml:12, playback/service/src/main/AndroidManifest.xml:24, playback/service/src/main/AndroidManifest.xml:65, net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/FeedUpdateManagerImpl.java:74",
+   "weight": 2
+  },
+  {
+   "id": "F10",
+   "fact": "Library versions come from the gradle/libs.versions.toml version catalog: AGP 9.0.1, media3 1.10.0, androidx.core 1.16.0, work-runtime 2.10.3, activity-compose 1.9.3 and Robolectric 4.16. Robolectric 4.16 is required for SDK 36 unit tests.",
+   "evidence": "gradle/libs.versions.toml:2, gradle/libs.versions.toml:4, gradle/libs.versions.toml:17, gradle/libs.versions.toml:46, gradle/libs.versions.toml:78",
+   "weight": 2
+  },
+  {
+   "id": "F11",
+   "fact": "The javac config excludes deprecation from -Xlint (-Xlint:all,-deprecation) while using -Werror, and lint runs with warningsAsErrors/abortOnError. So deprecated API usage does not fail the build, but new lint checks after an SDK or AGP change can.",
+   "evidence": "common.gradle:46-47, common.gradle:64-65",
+   "weight": 1
+  },
+  {
+   "id": "F12",
+   "fact": "Dynamically registered receivers in PlaybackService use ContextCompat.RECEIVER_NOT_EXPORTED for the app-internal broadcasts. The system broadcasts (ACTION_HEADSET_PLUG, A2DP state change, AUDIO_BECOMING_NOISY) use plain registerReceiver without an export flag, which is allowed for system broadcasts.",
+   "evidence": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/PlaybackService.java:254-259",
+   "weight": 1
+  }
+ ],
+ "common_errors": [
+  "Claiming the current targetSdk is 34 or 35 and that a bump to 36 is still needed in build files",
+  "Looking for compileSdk/targetSdk in app/build.gradle and missing that they are defined centrally in common.gradle",
+  "Stating minSdk is 21 or 24 (it is 23; Wear OS is 25)",
+  "Saying the app lacks foregroundServiceType declarations or the FOREGROUND_SERVICE_MEDIA_PLAYBACK permission",
+  "Recommending adding windowOptOutEdgeToEdgeEnforcement as a workaround (it is ignored when targeting API 36)",
+  "Claiming predictive back is not enabled in the manifest",
+  "Saying the app uses JobScheduler or AlarmManager directly for feed updates instead of WorkManager",
+  "Inventing a libs version or build.gradle ext block for SDK constants that does not exist",
+  "Claiming screenOrientation locks will still be respected on tablets/foldables under targetSdk 36"
+ ]
+}

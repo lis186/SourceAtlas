@@ -1,0 +1,81 @@
+{
+ "facts": [
+  {
+   "id": "F1",
+   "fact": "The login UI is the LoginForm component, which submits username and password via a mutation (useUpdateQuery) as a POST to /api/auth/login.",
+   "evidence": "src/app/login/LoginForm.tsx:22",
+   "weight": 2
+  },
+  {
+   "id": "F2",
+   "fact": "The server-side handler is the POST function in src/app/api/auth/login/route.ts. It validates the body against a zod schema with string username and password fields, and calls parseRequest with skipAuth: true so no existing session is required.",
+   "evidence": "src/app/api/auth/login/route.ts:15",
+   "weight": 3
+  },
+  {
+   "id": "F3",
+   "fact": "The user is looked up with getUserByUsername, which lowercases the username and asks for the password hash (includePassword: true). The password is then checked with bcrypt via checkPassword (bcrypt.compareSync). A missing user or a wrong password returns 401 with code 'incorrect-username-password'.",
+   "evidence": "src/app/api/auth/login/route.ts:23; src/lib/password.ts:9; src/queries/prisma/user.ts:61",
+   "weight": 3
+  },
+  {
+   "id": "F4",
+   "fact": "Outside CLOUD_MODE, if the user has 2FA enabled (prisma twoFactorAuth record), login does not issue a session. It returns requiresTwoFactor plus a short-lived (5 minute) partial token of type 'partial-auth'. The client stores this token in sessionStorage, goes to /login/two-factor, and finishes the challenge at POST /api/2fa/verify.",
+   "evidence": "src/app/api/auth/login/route.ts:33-50; src/app/login/LoginForm.tsx:27-30; src/app/api/2fa/verify/route.ts:36",
+   "weight": 2
+  },
+  {
+   "id": "F5",
+   "fact": "Session tokens are created with createSecureToken: a JWT signed with jsonwebtoken, then encrypted with AES-256-GCM. The key comes from secret(), which is a SHA-512 hash of APP_SECRET, falling back to DATABASE_URL.",
+   "evidence": "src/lib/jwt.ts:16; src/lib/crypto.ts:56",
+   "weight": 3
+  },
+  {
+   "id": "F6",
+   "fact": "There are two token modes. If Redis is enabled, saveAuth stores {userId, role, pwd} in Redis under a random 'auth:<key>' and returns an encrypted token holding only that authKey. Without Redis, the token is stateless and embeds userId, role and pwd directly.",
+   "evidence": "src/app/api/auth/login/route.ts:56-62; src/lib/auth.ts:149-161",
+   "weight": 3
+  },
+  {
+   "id": "F7",
+   "fact": "The token includes a hash of the user's stored password hash (pwd). checkAuth compares it against the current password, so changing the password invalidates existing tokens.",
+   "evidence": "src/app/api/auth/login/route.ts:53; src/lib/auth.ts:98",
+   "weight": 2
+  },
+  {
+   "id": "F8",
+   "fact": "A successful login returns JSON with the token and a user object containing id, username, role, createdAt, isAdmin and teams (from getAllUserTeams).",
+   "evidence": "src/app/api/auth/login/route.ts:64-69",
+   "weight": 1
+  },
+  {
+   "id": "F9",
+   "fact": "The client saves the token in localStorage under key 'umami.auth' using setClientAuthToken, saves the user in the app store, then redirects to the return URL or '/'.",
+   "evidence": "src/app/login/LoginForm.tsx:32-34; src/lib/constants.ts:2; src/lib/storage.ts:1",
+   "weight": 2
+  },
+  {
+   "id": "F10",
+   "fact": "Later API calls send the token as an 'Authorization: Bearer <token>' header (useApi). On the server, parseRequest calls checkAuth, which decrypts the token, rejects partial-auth tokens, and loads the user either from the userId in the token or from Redis via the authKey.",
+   "evidence": "src/components/hooks/useApi.ts:28; src/lib/request.ts:52; src/lib/auth.ts:71-112",
+   "weight": 3
+  },
+  {
+   "id": "F11",
+   "fact": "Related endpoints: POST /api/auth/verify returns the current user and teams for an existing token (used by useLoginQuery). POST /api/auth/logout deletes the Redis authKey when Redis is enabled.",
+   "evidence": "src/app/api/auth/verify/route.ts:5; src/app/api/auth/logout/route.ts:12; src/components/hooks/queries/useLoginQuery.ts:13",
+   "weight": 1
+  }
+ ],
+ "common_errors": [
+  "Claiming login uses NextAuth/Auth.js, Passport, or a third-party OAuth provider as the primary mechanism",
+  "Claiming the session is stored in an HTTP-only cookie set by the server (the token is returned in JSON and kept in localStorage)",
+  "Claiming passwords are hashed with argon2, scrypt, or plain SHA rather than bcrypt",
+  "Claiming the token is a plain unencrypted JWT (it is a JWT wrapped in AES-256-GCM encryption)",
+  "Claiming Redis is required for login (it is optional; without it, stateless tokens are used)",
+  "Claiming the login endpoint always returns a full session token even when 2FA is enabled",
+  "Claiming tokens have a fixed expiry for normal sessions (only the 2FA partial token has a 5m expiry; saveAuth is called with no expire)",
+  "Claiming the signing secret is a dedicated JWT_SECRET env var rather than a hash of APP_SECRET/DATABASE_URL",
+  "Claiming username lookup is case-sensitive"
+ ]
+}

@@ -1,0 +1,92 @@
+{
+ "facts": [
+  {
+   "id": "F1",
+   "fact": "Umami is an open-source, privacy-focused web analytics platform positioned as an alternative to Google Analytics. package.json lists version 3.4.0 and the MIT license.",
+   "evidence": "package.json:2-6",
+   "weight": 3
+  },
+  {
+   "id": "F2",
+   "fact": "Tech stack: a Next.js 16 App Router full-stack app built with React 19 and TypeScript. It uses Prisma 7 with the pg adapter for PostgreSQL, TanStack React Query for client data fetching, Zustand for client state, Zod for validation, and next-intl for i18n. pnpm is the package manager, with workspaces.",
+   "evidence": "package.json:83-135",
+   "weight": 3
+  },
+  {
+   "id": "F3",
+   "fact": "The primary database is PostgreSQL only. The Prisma datasource is postgresql, and check-db enforces a minimum Postgres version of 9.4. getDatabaseType/runQuery only route to Prisma when the URL is postgresql. MySQL is no longer a supported primary DB, even though tests still mention mysql URLs.",
+   "evidence": "src/lib/db.ts:12-40",
+   "weight": 2
+  },
+  {
+   "id": "F4",
+   "fact": "Dual analytics backend: runQuery in src/lib/db.ts sends a query to ClickHouse when CLICKHOUSE_URL is set, preferring a Kafka implementation if the query provides one. Otherwise it uses the Prisma/Postgres implementation. Each query in src/queries/sql (e.g. getWebsiteStats, saveEvent) implements both a relationalQuery and a clickhouseQuery with separate raw SQL.",
+   "evidence": "src/lib/db.ts:26-40",
+   "weight": 3
+  },
+  {
+   "id": "F5",
+   "fact": "Data-access code is split in two. src/queries/prisma holds CRUD for app entities (user, website, team, report, link, pixel, board, etc.). src/queries/sql holds analytics queries (events, sessions, funnels, retention, journeys, revenue, attribution, replays, heatmap). ClickHouse has its own schema and migrations under db/clickhouse, and Prisma migrations live under prisma/migrations.",
+   "evidence": "src/queries/sql/getWebsiteStats.ts:17-23",
+   "weight": 2
+  },
+  {
+   "id": "F6",
+   "fact": "Data ingestion: POST /api/send (src/app/api/send/route.ts) validates payloads with Zod. The payload type must be event, identify or performance, and exactly one of website, link or pixel must be set. The route filters bots with isbot and blocks listed IPs, then gets geo/device info via getClientInfo. It saves events with saveEvent (Postgres, a ClickHouse insert, or a Kafka message when Kafka is enabled).",
+   "evidence": "src/app/api/send/route.ts:33-150",
+   "weight": 3
+  },
+  {
+   "id": "F7",
+   "fact": "Privacy-preserving sessions: there are no cookies. The session ID is a deterministic UUIDv5 hash of the website ID, IP, user agent, a rotating salt and the distinct ID. The salt rotates monthly by default (SALT_ROTATION can set day or week). The visit ID is derived from an hourly salt, and a visit expires after 30 minutes. A signed JWT cache token is returned and sent back by the client in the x-umami-cache header.",
+   "evidence": "src/app/api/send/route.ts:156-198",
+   "weight": 3
+  },
+  {
+   "id": "F8",
+   "fact": "The browser tracker is written in src/tracker/index.ts and bundled by Rollup into public/script.js as an IIFE. At build time the collect endpoint is replaced (default /api/send). The script is configured through data-* attributes such as data-website-id, data-domains, data-do-not-track and data-auto-track. It auto-tracks SPA navigation by hooking history.pushState/replaceState and supports data-umami-event click tracking. The script name is configurable via TRACKER_SCRIPT_NAME rewrites in next.config.ts.",
+   "evidence": "src/tracker/index.ts:240-260",
+   "weight": 2
+  },
+  {
+   "id": "F9",
+   "fact": "API route convention: handlers call parseRequest(request, zodSchema). parseRequest validates the query (GET) or body and runs checkAuth unless skipAuth is set. The handler then checks a permission function from src/permissions (e.g. canViewWebsite or canViewWebsiteSection), builds filters with getQueryFilters, and returns data through response helpers such as json and unauthorized.",
+   "evidence": "src/app/api/websites/[websiteId]/stats/route.ts:12-44",
+   "weight": 2
+  },
+  {
+   "id": "F10",
+   "fact": "Authentication accepts a Bearer token that can be an API key (hashed and looked up in the DB), a JWT signed with a secret derived from APP_SECRET or DATABASE_URL, or a Redis-backed authKey when REDIS_URL is set. Partial 2FA tokens are rejected. Share tokens grant read access. Roles include admin, user, view-only and the team roles team-owner, team-manager, team-member and team-view-only.",
+   "evidence": "src/lib/auth.ts:71-112",
+   "weight": 2
+  },
+  {
+   "id": "F11",
+   "fact": "The frontend lives under src/app/(main) (dashboard, websites, teams, boards, links, pixels, settings, admin). Data fetching goes through the useApi hook, which attaches the Bearer token and uses React Query, plus about 90 query hooks in src/components/hooks/queries. UI components come from @umami/react-zen, and charts use Chart.js.",
+   "evidence": "src/components/hooks/useApi.ts:1-28",
+   "weight": 1
+  },
+  {
+   "id": "F12",
+   "fact": "This is a pnpm monorepo with workspace packages packages/api-client (@umami/api-client, generated from OpenAPI) and packages/mcp (@umami/mcp). The /mcp route in the app serves an MCP HTTP handler built on these packages. Build scripts generate OpenAPI specs and the API client (build:openapi) and download the GeoLite2 MaxMind DB for geolocation (build:geo).",
+   "evidence": "src/app/mcp/route.ts:1-10",
+   "weight": 1
+  },
+  {
+   "id": "F13",
+   "fact": "Notable config and risks: many behaviours are controlled by environment variables, including CLICKHOUSE_URL, KAFKA_URL/KAFKA_BROKER, REDIS_URL, DATABASE_REPLICA_URL (Prisma read replicas), APP_SECRET, DISABLE_BOT_CHECK, CLOUD_MODE and SALT_ROTATION. If APP_SECRET is not set, the signing/hashing secret falls back to a hash of DATABASE_URL. Every analytics query must be kept in sync across two SQL dialects.",
+   "evidence": "src/lib/crypto.ts:56-58",
+   "weight": 1
+  }
+ ],
+ "common_errors": [
+  "Claiming MySQL is a currently supported primary database (only PostgreSQL is supported; ClickHouse is an optional analytics store)",
+  "Stating Umami uses cookies or localStorage to identify visitors (sessions are hash-derived from IP, user agent and a rotating salt; localStorage is only used for the umami.disabled opt-out)",
+  "Describing it as a Pages Router Next.js app, or saying there is a separate Express/Node backend (it uses App Router route handlers in src/app/api)",
+  "Saying ClickHouse is required, or that Kafka writes events directly without ClickHouse (Kafka is an optional ingestion path used only in ClickHouse mode)",
+  "Claiming analytics queries go through Prisma ORM models (they use raw SQL via rawQuery, with separate Postgres and ClickHouse versions)",
+  "Saying Redux, SWR or GraphQL is used (it uses Zustand, TanStack React Query and REST)",
+  "Saying the tracker is a static hand-written JS file (it is TypeScript in src/tracker bundled by Rollup into public/script.js)",
+  "Saying MongoDB, or Prisma's MySQL/SQLite providers, is configured in schema.prisma"
+ ]
+}

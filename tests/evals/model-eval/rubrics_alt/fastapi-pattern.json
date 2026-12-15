@@ -1,0 +1,87 @@
+{
+ "facts": [
+  {
+   "id": "F1",
+   "fact": "Dependency injection is declared with `Depends(callable)`, either as `Annotated[Type, Depends(dep)]` (the documented, preferred style) or as a parameter default value. `fastapi.param_functions.Depends` is a thin factory that returns a `params.Depends` marker object.",
+   "evidence": "fastapi/param_functions.py:2283; fastapi/param_functions.py:2370; docs_src/dependencies/tutorial001_an_py310.py:13",
+   "weight": 3
+  },
+  {
+   "id": "F2",
+   "fact": "`params.Depends` is a frozen dataclass with three fields: `dependency` (the callable), `use_cache` (default True) and `scope` (\"function\" | \"request\" | None). `Security` subclasses it and adds OAuth `scopes`.",
+   "evidence": "fastapi/params.py:746-754",
+   "weight": 2
+  },
+  {
+   "id": "F3",
+   "fact": "A dependency is just a callable: a sync or async function, a class, or an instance with `__call__`. Its own parameters are parsed the same way as an endpoint's (query, path, header, body, and nested Depends), so dependencies can have sub-dependencies. There is no registration step or container.",
+   "evidence": "fastapi/dependencies/utils.py:271-347; fastapi/security/api_key.py:142",
+   "weight": 3
+  },
+  {
+   "id": "F4",
+   "fact": "At route setup, `get_dependant()` in fastapi/dependencies/utils.py inspects the callable's typed signature and recursively builds a tree of `Dependant` objects (dataclass in fastapi/dependencies/models.py), appending sub-dependants to `dependant.dependencies`. `analyze_param` detects Depends from either `Annotated` or a default value.",
+   "evidence": "fastapi/dependencies/utils.py:271; fastapi/dependencies/utils.py:381; fastapi/dependencies/models.py:32",
+   "weight": 3
+  },
+  {
+   "id": "F5",
+   "fact": "At request time, `solve_dependencies()` walks the tree recursively. It calls async dependencies with await, runs sync ones in a threadpool (`run_in_threadpool`), and enters generator/yield dependencies as context managers on an AsyncExitStack. It then injects the results by parameter name.",
+   "evidence": "fastapi/dependencies/utils.py:586-731",
+   "weight": 3
+  },
+  {
+   "id": "F6",
+   "fact": "Within a request, results are cached by a key of (callable, OAuth scopes if used, computed scope), so the same dependency used several times runs once unless `use_cache=False`.",
+   "evidence": "fastapi/dependencies/utils.py:647-652; fastapi/dependencies/models.py:82",
+   "weight": 2
+  },
+  {
+   "id": "F7",
+   "fact": "Dependencies with `yield` give setup/teardown, such as a DB session closed in `finally`. They default to scope \"request\" (teardown after the response). `scope=\"function\"` uses a separate function exit stack, and a request-scoped yield dependency cannot depend on a function-scoped one (raises `DependencyScopeError`).",
+   "evidence": "docs_src/dependencies/tutorial007_py310.py:1-6; fastapi/dependencies/models.py:229-234; fastapi/dependencies/utils.py:298-311; fastapi/dependencies/utils.py:657-660",
+   "weight": 2
+  },
+  {
+   "id": "F8",
+   "fact": "Dependencies whose return value is not needed can be attached through a `dependencies=[Depends(...)]` list on a path operation, an APIRouter, `include_router`, or the FastAPI app. These lists are concatenated (parent first) and prepended to the endpoint's dependant by `_build_dependant_with_parameterless_dependencies` / `get_parameterless_sub_dependant`.",
+   "evidence": "fastapi/routing.py:855-869; fastapi/routing.py:1441; fastapi/dependencies/utils.py:132",
+   "weight": 2
+  },
+  {
+   "id": "F9",
+   "fact": "`app.dependency_overrides` is a dict that maps the original callable to a replacement. `solve_dependencies` looks it up and rebuilds the dependant with the override, mainly for testing.",
+   "evidence": "fastapi/applications.py:967; fastapi/dependencies/utils.py:609-623",
+   "weight": 2
+  },
+  {
+   "id": "F10",
+   "fact": "Some parameter types are injected without Depends, based on their type annotation: Request, WebSocket, HTTPConnection, Response, BackgroundTasks and SecurityScopes (handled by `add_non_field_param_to_dependency`).",
+   "evidence": "fastapi/dependencies/utils.py:350-372",
+   "weight": 1
+  },
+  {
+   "id": "F11",
+   "fact": "The built-in security schemes (APIKeyHeader, HTTPBearer, OAuth2PasswordBearer, etc.) are themselves dependencies: classes with an async `__call__(self, request)`. They are a template for class-based or parameterized dependencies.",
+   "evidence": "fastapi/security/api_key.py:142; fastapi/security/oauth2.py:423",
+   "weight": 1
+  },
+  {
+   "id": "F12",
+   "fact": "Examples and tests to follow when adding a dependency are in docs_src/dependencies/ (tutorial001–014) and tests/test_dependency_*.py (for example, test_dependency_overrides.py, test_dependency_cache.py, test_dependency_class.py).",
+   "evidence": "docs_src/dependencies/tutorial001_an_py310.py:1; tests/test_dependency_overrides.py",
+   "weight": 1
+  }
+ ],
+ "common_errors": [
+  "Claiming FastAPI uses a DI container or registry (like dependency-injector or a service locator) where dependencies must be registered before use",
+  "Saying you must call the dependency yourself (e.g. Depends(get_db())) instead of passing the callable",
+  "Claiming dependencies are instantiated once per application (singletons) rather than resolved per request with per-request caching",
+  "Saying sync dependencies run directly on the event loop rather than in a threadpool",
+  "Claiming yield dependencies' teardown always runs before the response is sent (default request scope runs after)",
+  "Saying the core DI logic lives in fastapi/params.py or applications.py instead of fastapi/dependencies/utils.py (get_dependant / solve_dependencies)",
+  "Stating that dependency_overrides is configured per-router or via decorators rather than a dict on the FastAPI app",
+  "Claiming use_cache defaults to False or that caching persists across requests",
+  "Saying Annotated is required (default-value Depends is still supported)"
+ ]
+}
