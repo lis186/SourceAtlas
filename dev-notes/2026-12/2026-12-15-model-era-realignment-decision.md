@@ -174,12 +174,22 @@ SourceAtlas 的方法論與指令寫於 2025-11/12。當時的前提是：模型
 
 ---
 
-## 5. 需要你決定的事
+## 5. 決定（2026-12-15，user 確認）
 
-1. **R1**：v3 以哪條線為準？我的建議是 C 線的 prompt + B 線的外殼。這會改變版本內容，需要你確認。
-2. **R2**：預設存檔（B）還是 `--save` 才存（C）？這是產品行為。不管選哪個，完整答案都要印在對話裡。
-3. **C 線的未 commit 工作**：`~/dev/sourceatlas2` 裡還有 dev-note、Constitution v1.2、`install-global.sh` 修正等，要不要搬進正式分支？這次只搬了 eval harness 與結果，原目錄沒有動。
-4. **QA-SKILL-SLIM.md 的結果**：repo 裡找不到 QA 的執行結果（回報是走 agmsg）。unverified — confirm with user。
+1. **R1 → 採用建議**：C 線的 prompt 內容 + B 線的外殼（plugin 打包、路徑修正、refactor/seam/audit、CI）。
+2. **R2 → 預設存檔，不做 breaking change**。版本是 **2.14.0**，不是 3.0.0。相容條件：
+   - 預設照舊存檔，另加 `--no-save`（C 線原本是 `--save` 才存，整併時要反過來）。
+   - 存檔路徑不變（`.sourceatlas/overview.yaml`、`patterns/`、`flows/`、`impact/`、`deps/`、`history.md`），子目錄 overview 沿用 `overview-<path>.yaml` 的命名。
+   - `pattern` 仍接受 `--brief`、`--full`，不報錯。
+   - 保留 `atlas.reset`、`atlas.list` 的名稱。
+   - **快取內容格式（YAML 欄位）採務實處理**：`.sourceatlas/` 是快取，不是承諾過的 API。欄位可以改，但 CHANGELOG 要明寫「快取格式改變���舊快取請用 `--force` 重跑」。
+   - 代價：定位的改變（R4）不能靠主版號宣告，要在 README 和 release notes 寫清楚。
+3. **發版門檻**：整併之前，先用 harness 補量 main 的 v2.13.1 當作對照組。2.14.0 在 6 題子集上不能低於它，holdout 不能退步。
+
+仍未決定：
+
+4. **C 線的未 commit 工作**：`~/dev/sourceatlas2` 裡還有 dev-note、Constitution v1.2、`install-global.sh` 修正等，要不要搬進正式分支？
+5. **QA-SKILL-SLIM.md 的結果**：repo 裡找不到 QA 的執行結果（回報是走 agmsg）。unverified — confirm with user。
 
 ## 6. 本次變更清單（未 commit）
 
