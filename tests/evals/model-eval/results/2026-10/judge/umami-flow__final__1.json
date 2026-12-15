@@ -1,0 +1,26 @@
+{
+ "facts": {
+  "F1": 0,
+  "F2": 0.5,
+  "F3": 1,
+  "F4": 0.5,
+  "F5": 1,
+  "F6": 1,
+  "F7": 1,
+  "F8": 1,
+  "F9": 0.5,
+  "F10": 1,
+  "F11": 1,
+  "F12": 0.5
+ },
+ "errors": [
+  {
+   "claim": "Redis sessions are saved with no expiry by default (saveAuth expire=0), so they stay valid until the password changes",
+   "why": "saveAuth calls redis.client.set without a TTL. The client's set then falls back to DEFAULT_TTL = 3600 (src/lib/redis.ts:7,49-51), so Redis sessions expire after 1 hour."
+  }
+ ],
+ "extra_value": "It traces checkAuth after login (it rejects partial tokens, legacy tokens without pwd skip the password-change check, and the role is reloaded from the DB) and covers the details of the 2FA verify route, including backup-code race protection and the 429/400 lockout responses. It also points out risks: no rate limit on the login step and possible username enumeration through response timing.",
+ "usefulness": 8,
+ "coverage": 0.767,
+ "judge_cost": 0.6130262
+}

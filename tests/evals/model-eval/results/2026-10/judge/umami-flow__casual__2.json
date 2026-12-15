@@ -1,0 +1,21 @@
+{
+ "facts": {
+  "F1": 0,
+  "F2": 0.5,
+  "F3": 0.5,
+  "F4": 0.5,
+  "F5": 1,
+  "F6": 0.5,
+  "F7": 0.5,
+  "F8": 1,
+  "F9": 0,
+  "F10": 1,
+  "F11": 0.5,
+  "F12": 0.5
+ },
+ "errors": [],
+ "extra_value": "It explains how later requests are checked in checkAuth, covering API-key auth with its blocked paths, share tokens limited to the share-context header, and acceptance of legacy tokens without a pwd. It also covers the /api/auth/verify endpoint and role permissions.",
+ "usefulness": 6,
+ "coverage": 0.567,
+ "judge_cost": 0.5819314
+}

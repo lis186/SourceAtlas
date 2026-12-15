@@ -1,0 +1,21 @@
+{
+ "facts": {
+  "F1": 0.5,
+  "F2": 1,
+  "F3": 1,
+  "F4": 0.5,
+  "F5": 0.5,
+  "F6": 0.5,
+  "F7": 0.5,
+  "F8": 1,
+  "F9": 0,
+  "F10": 0.5,
+  "F11": 0,
+  "F12": 0
+ },
+ "errors": [],
+ "extra_value": "It explains how the code works: ModelField validates with from_attributes=True, remaps error locs, serializes JSON directly with dump_json, and params.py supports AliasChoices/AliasPath. It does not give the usage counts or the per-usage file:line citations the request asked for.",
+ "usefulness": 5,
+ "coverage": 0.574,
+ "judge_cost": 0.902136
+}

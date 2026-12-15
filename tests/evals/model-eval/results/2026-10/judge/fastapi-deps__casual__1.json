@@ -1,0 +1,30 @@
+{
+ "facts": {
+  "F1": 0.5,
+  "F2": 0.5,
+  "F3": 1,
+  "F4": 1,
+  "F5": 0,
+  "F6": 0.5,
+  "F7": 0.5,
+  "F8": 0.5,
+  "F9": 0,
+  "F10": 0.5,
+  "F11": 0.5,
+  "F12": 0
+ },
+ "errors": [
+  {
+   "claim": "The OpenAPI spec classes (Info, Contact, License, Server...) implement __get_pydantic_core_schema__ and __get_pydantic_json_schema__",
+   "why": "Only the fallback EmailStr class (openapi/models.py:45-53) implements these hooks; the BaseModelWithConfig spec classes do not."
+  },
+  {
+   "claim": "sse.py, datastructures.py and types.py use BaseModel / Field",
+   "why": "datastructures.py imports only GetJsonSchemaHandler and implements the core/JSON-schema hooks on UploadFile (lines 139-145); it uses neither BaseModel nor Field."
+  }
+ ],
+ "extra_value": "It notes that param_functions.py uses AliasChoices/AliasPath, that the pydantic-ai dev dependency exists, and that the ModelField schema generation runs separately for validation and serialization modes.",
+ "usefulness": 5,
+ "coverage": 0.5,
+ "judge_cost": 0.6036824000000001
+}

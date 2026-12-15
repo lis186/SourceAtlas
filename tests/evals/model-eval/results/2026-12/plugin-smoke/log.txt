@@ -1,0 +1,8 @@
+== t2-brief exit=0 sourceatlas: 
+== t3-nosave exit=0 sourceatlas: 
+== t4-subdir exit=0 sourceatlas: .sourceatlas/overview-src-lib.yaml 
+== t5-cache exit=0 sourceatlas: .sourceatlas/overview-src-lib.yaml 
+== t6-natural exit=0 sourceatlas: .sourceatlas/overview.yaml 
+== t7-seam exit=0 sourceatlas: .sourceatlas/seam/prompts/gemini-blind.md .sourceatlas/seam/prompts/codex-review.md .sourceatlas/seam/auth.yaml 
+ALLDONE
+EXIT=0

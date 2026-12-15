@@ -1,0 +1,26 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 1,
+  "F4": 1,
+  "F5": 1,
+  "F6": 1,
+  "F7": 1,
+  "F8": 1,
+  "F9": 0,
+  "F10": 1,
+  "F11": 1,
+  "F12": 1
+ },
+ "errors": [
+  {
+   "claim": "The default is `expire = 0`, so no TTL is set. Redis sessions never expire.",
+   "why": "saveAuth skips its own expire() call, but redis.client.set always passes { EX: ttl }, and that falls back to DEFAULT_TTL = 3600 (src/lib/redis.ts:7,46-51). Redis sessions therefore expire after one hour."
+  }
+ ],
+ "extra_value": "It traces the full /api/2fa/verify branch accurately, including backup-code race protection, OTP replay and rate limiting, and also covers the pre-login /auth/verify check in useLoginQuery and how checkAuth resolves tokens on later requests.",
+ "usefulness": 8,
+ "coverage": 0.933,
+ "judge_cost": 0.5507412
+}

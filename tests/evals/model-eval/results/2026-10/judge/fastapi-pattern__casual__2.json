@@ -1,0 +1,21 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 0.5,
+  "F4": 0,
+  "F5": 0,
+  "F6": 0.5,
+  "F7": 0.5,
+  "F8": 0.5,
+  "F9": 0.5,
+  "F10": 0,
+  "F11": 0.5,
+  "F12": 0
+ },
+ "errors": [],
+ "extra_value": "It sorts extension work into three tiers: an app-level dependency, a new `SecurityBase` subclass in fastapi/security/, and a framework change across params.py, param_functions.py and utils.py. It also gives the reusable `CurrentUser = Annotated[...]` alias idiom.",
+ "usefulness": 5,
+ "coverage": 0.48,
+ "judge_cost": 0.5063979999999999
+}

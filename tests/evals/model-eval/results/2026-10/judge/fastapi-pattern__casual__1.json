@@ -1,0 +1,26 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 0.5,
+  "F4": 0,
+  "F5": 0,
+  "F6": 0.5,
+  "F7": 0.5,
+  "F8": 0.5,
+  "F9": 0,
+  "F10": 0,
+  "F11": 0.5,
+  "F12": 0
+ },
+ "errors": [
+  {
+   "claim": "tests/ mirrors the module layout",
+   "why": "tests/ is a flat directory of test_*.py files plus tests/test_tutorial for docs examples. It does not mirror the fastapi/ package structure."
+  }
+ ],
+ "extra_value": "It correctly points to add_non_field_param_to_dependency (utils.py:350) for injecting framework types like Request, Response, WebSocket, BackgroundTasks and SecurityScopes, and to the APIKey* classes with async __call__ as a model for parameterized dependencies. It also usefully separates three kinds of extension: an app-level dependency, a new framework-injected type, and a new security scheme.",
+ "usefulness": 4,
+ "coverage": 0.44,
+ "judge_cost": 0.531032
+}

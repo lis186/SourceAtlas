@@ -1,0 +1,26 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 1,
+  "F4": 1,
+  "F5": 0.5,
+  "F6": 0.5,
+  "F7": 1,
+  "F8": 0.5,
+  "F9": 0.5,
+  "F10": 1,
+  "F11": 1,
+  "F12": 0.5
+ },
+ "errors": [
+  {
+   "claim": "53 values-* dirs under ui/i18n",
+   "why": "There are 52 values-* directories under ui/i18n/src/main/res. This is a minor miscount."
+  }
+ ],
+ "extra_value": "Points out real dependency drift (kotlin-bom 1.9.24, commons-io 2.5, jsoup 1.15.1 next to AGP 9 and Kotlin 2.3.20), the optional bottom navigation in MainActivity, the CI pipeline structure, and AI-agent config (AGENTS.md, copilot-setup-steps.yml). All of these check out.",
+ "usefulness": 8,
+ "coverage": 0.828,
+ "judge_cost": 0.6137748000000001
+}

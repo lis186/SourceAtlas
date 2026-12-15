@@ -119,6 +119,13 @@ SourceAtlas 的方法論與指令寫於 2025-11/12。當時的前提是：模型
 - **main 第一次被量到**：只看對話 0.58，和 slim 的 0.51／0.61 同一級，比隨口問只高 0.11–0.17。
 - **v213 是最好情況**：harness 把腳本路徑指到 repo 裡的 `scripts/atlas`。從 marketplace 安裝的使用者不一定拿得到這些腳本（skill-slim 的 `7b12831` 才修這件事）。
 - 防呆檢查：`run.sh` 每次 run 之前會清掉 `.sourceatlas/`，所以預設存檔的條件，第 2 次 run 不會讀到第 1 次的快取。5 個 repo 都停在指定的 commit 上。
+- **打包後的 plugin 冒煙測試**（`plugin-smoke.sh`，用 `--plugin-dir` 載入 `feature/v2.14-consolidation` 的 `plugin/`）：
+  - 11 個 `sourceatlas:*` 指令都有載入。
+  - `pattern --brief` 只列出檔案、不存檔；`--no-save` 不寫任何檔案。
+  - 子目錄存成 `overview-src-lib.yaml`；第二次執行命中快取。
+  - 用自然語言問 overview，模型自己叫了 `sourceatlas:overview`（只測 1 次）。
+  - seam 的 `${CLAUDE_PLUGIN_ROOT}` 有正確展開。
+  - 結果在 `results/2026-12/plugin-smoke/`。seam 會呼叫 `codex` 或 `gemini` CLI 做交叉驗證，會把程式碼片段送出去，這是 B 線原本的設計。
 - harness 變更：`setup.sh` 支援多檔 skill 目錄（PDA），整個目錄照原樣裝進 `.claude/skills/atlas.<c>/`。`SA_SCRIPTS` 改寫腳本路徑，不會污染被分析的 repo。
 
 ### 3.5 沒驗到的部分

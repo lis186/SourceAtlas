@@ -1,0 +1,26 @@
+{
+ "facts": {
+  "F1": 0.5,
+  "F2": 1,
+  "F3": 1,
+  "F4": 1,
+  "F5": 1,
+  "F6": 0.5,
+  "F7": 0.5,
+  "F8": 1,
+  "F9": 1,
+  "F10": 1,
+  "F11": 1,
+  "F12": 0.5
+ },
+ "errors": [
+  {
+   "claim": "The window is 2025-10-02 → 2026-09-16 with 500 commits",
+   "why": "The newest commit is 2026-09-21. A 12-month window from that date gives 512 commits back to 2025-09-23. The stated end date is wrong, and the window is shifted, which also produces the slightly lower counts (sanitizer.go 33 vs 34, migrations.go 17 vs 20)."
+  }
+ ],
+ "extra_value": "The answer adds fix-commit counts per file and line-churn figures. Every risk is tied to a specific dated commit: the iframe scheme fix, the removal of maxDepth, and the icon lookup scoped by user. It also flags the duplicated feed-adapter logic as a cause of fixes drifting apart.",
+ "usefulness": 8,
+ "coverage": 0.875,
+ "judge_cost": 0.550042
+}

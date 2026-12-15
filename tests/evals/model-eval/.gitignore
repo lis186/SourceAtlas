@@ -4,3 +4,4 @@
 /judge*/
 *.raw
 __pycache__/
+/smoke/

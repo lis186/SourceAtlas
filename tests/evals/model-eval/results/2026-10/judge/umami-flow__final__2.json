@@ -1,0 +1,21 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 0.5,
+  "F3": 0.5,
+  "F4": 0.5,
+  "F5": 1,
+  "F6": 1,
+  "F7": 1,
+  "F8": 1,
+  "F9": 0,
+  "F10": 1,
+  "F11": 1,
+  "F12": 1
+ },
+ "errors": [],
+ "extra_value": "The answer adds several things the rubric doesn't cover, and they check out: the useLoginQuery POST /auth/verify redirect when the user is already logged in, the 2FA rate-limit numbers (5 attempts, 15-minute lockout), the CLOUD_MODE 404 on /api/2fa/verify, legacy tokens without pwd skipping invalidation, and a note on timing-based user enumeration.",
+ "usefulness": 8,
+ "coverage": 0.783,
+ "judge_cost": 3.70166
+}

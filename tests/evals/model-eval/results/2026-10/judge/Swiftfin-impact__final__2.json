@@ -1,0 +1,21 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 1,
+  "F4": 1,
+  "F5": 1,
+  "F6": 0.5,
+  "F7": 1,
+  "F8": 1,
+  "F9": 0.5,
+  "F10": 1,
+  "F11": 0.5,
+  "F12": 0.5
+ },
+ "errors": [],
+ "extra_value": "Points out that changing how UserSessionState is encoded (the bare user ID, with an empty string meaning signed out) would break the persisted lastSignedInUserID and need a migration. Also flags the deep-link check that compares server and user IDs to decide whether to re-authenticate, and lists consumers in EPGViewModel and RecordingTimerViewModel.",
+ "usefulness": 8,
+ "coverage": 0.879,
+ "judge_cost": 0.6410745999999999
+}

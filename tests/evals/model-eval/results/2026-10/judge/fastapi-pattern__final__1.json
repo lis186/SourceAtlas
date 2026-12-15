@@ -1,0 +1,21 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 1,
+  "F4": 1,
+  "F5": 1,
+  "F6": 1,
+  "F7": 1,
+  "F8": 0.5,
+  "F9": 0.5,
+  "F10": 0.5,
+  "F11": 0.5,
+  "F12": 1
+ },
+ "errors": [],
+ "extra_value": "Beyond the rubric, it notes that ruff B008 is disabled (pyproject.toml:277), lists the per-file lint ignores, shows WebSocket override tests with a lambda override, points to the memory and benchmark tests for dependency graphs, and gives the SessionDep Annotated-alias convention.",
+ "usefulness": 9,
+ "coverage": 0.88,
+ "judge_cost": 0.5668972
+}
