@@ -1,0 +1,26 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 1,
+  "F4": 1,
+  "F5": 0.5,
+  "F6": 1,
+  "F7": 1,
+  "F8": 1,
+  "F9": 1,
+  "F10": 1,
+  "F11": 1,
+  "F12": 0.5
+ },
+ "errors": [
+  {
+   "claim": "Only 48% of sanitizer.go changes came with test changes",
+   "why": "Wrong reading of code-maat's coupling degree. The 48% is 12 shared commits divided by the average revisions of the two files ((34+16)/2). Only 12 of the 34 sanitizer.go commits touched sanitizer_test.go, which is about 35%."
+  }
+ ],
+ "extra_value": "Beyond the rubric, it gives verified test-gap findings (googlereader has tests only for item and middleware, not handler.go; internal/database has no tests; internal/ui has only 3 test files, all in form/). It also lists the integration shotgun-surgery file set, the client/ ↔ api coupling, a release timeline with tags, and the post-release v127 migration fix (79d920bc).",
+ "usefulness": 9,
+ "coverage": 0.929,
+ "judge_cost": 0.33859400000000006
+}

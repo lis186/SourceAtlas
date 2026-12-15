@@ -1,0 +1,26 @@
+{
+ "facts": {
+  "F1": 0.5,
+  "F2": 0.5,
+  "F3": 1,
+  "F4": 0.5,
+  "F5": 1,
+  "F6": 0.5,
+  "F7": 0.5,
+  "F8": 0.5,
+  "F9": 0,
+  "F10": 0.5,
+  "F11": 1,
+  "F12": 0.5
+ },
+ "errors": [
+  {
+   "claim": "MainActivity hosts the mini player (ExternalPlayerFragment) as a bottom sheet",
+   "why": "MainActivity puts AudioPlayerFragment into the bottom-sheet container (MainActivity.java:206-207). MainActivity never references ExternalPlayerFragment; only AudioPlayerFragment does, as its collapsed mini player. The claim is roughly right but names the wrong fragment."
+  }
+ ],
+ "extra_value": "It checks out the per-module README convention, the :system contents (crash, package and thread utils), the Wear OS link to WearListenerService in the play source set, and the AGENTS.md contributor rules, and the 631 Java vs 14 Kotlin file count is accurate. However, it gives no file:line evidence even though the request asked for it, and it leaves out the Media3 migration, WorkManager workers, the DBWriter executor model and the -Werror build gates.",
+ "usefulness": 6,
+ "coverage": 0.586,
+ "judge_cost": 0.3315038
+}

@@ -1,0 +1,21 @@
+{
+ "facts": {
+  "F1": 0,
+  "F2": 0.5,
+  "F3": 0.5,
+  "F4": 0.5,
+  "F5": 1,
+  "F6": 1,
+  "F7": 0.5,
+  "F8": 0.5,
+  "F9": 0,
+  "F10": 1,
+  "F11": 0.5,
+  "F12": 0.5
+ },
+ "errors": [],
+ "extra_value": "It points out two things the rubric doesn't cover: the login route skips bcrypt when the username doesn't exist, so response timing could reveal which usernames are valid, and synchronous bcrypt compareSync blocks the event loop. It also notes that legacy tokens without pwd are still accepted and that useLoginQuery restores the session through /auth/verify. All of these match the code.",
+ "usefulness": 7,
+ "coverage": 0.567,
+ "judge_cost": 0.4099724
+}

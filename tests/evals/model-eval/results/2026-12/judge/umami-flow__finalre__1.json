@@ -1,0 +1,26 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 0.5,
+  "F3": 1,
+  "F4": 1,
+  "F5": 1,
+  "F6": 1,
+  "F7": 1,
+  "F8": 1,
+  "F9": 0.5,
+  "F10": 1,
+  "F11": 1,
+  "F12": 1
+ },
+ "errors": [
+  {
+   "claim": "Redis sessions never expire: saveAuth runs redis.client.set with no expiry because expire defaults to 0, so the entry persists until it is deleted (stated in step 8 and Notable finding #1).",
+   "why": "The RedisClient.set wrapper in src/lib/redis.ts:46-51 always sets EX to DEFAULT_TTL (3600s, line 7) when no time is given, so Redis-backed sessions expire after 1 hour."
+  }
+ ],
+ "extra_value": "It traces the useLoginQuery /auth/verify redirect for already-logged-in users and the 2FA verify route in detail (backup codes are single-use via updateMany with used:false, plus a 404 in CLOUD_MODE). It also covers token validation on later requests and flags real risks: username enumeration through timing, and no rate limit on /api/auth/login.",
+ "usefulness": 8,
+ "coverage": 0.917,
+ "judge_cost": 0.3438408
+}

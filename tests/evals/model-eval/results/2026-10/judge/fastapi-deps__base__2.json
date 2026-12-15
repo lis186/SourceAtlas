@@ -1,0 +1,26 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 0.5,
+  "F4": 1,
+  "F5": 1,
+  "F6": 1,
+  "F7": 1,
+  "F8": 0.5,
+  "F9": 0.5,
+  "F10": 0.5,
+  "F11": 0.5,
+  "F12": 1
+ },
+ "errors": [
+  {
+   "claim": "Callers of is_pydantic_v1_model_instance/is_pydantic_v1_model_class include utils.py:68 and exceptions.py:248",
+   "why": "utils.py:66 uses annotation_is_pydantic_v1, not those functions, and exceptions.py:248 is only the PydanticV1NotSupportedError class definition, not a caller."
+  }
+ ],
+ "extra_value": "It points to concrete fragile spots outside the rubric: the core_schema access at v2.py:248/332, the FieldInfo metadata/annotation mutation at v2.py:361-362 and dependencies/utils.py:465, the __pydantic_core_schema__ duck-typing, and a checklist for raising the floor version.",
+ "usefulness": 8,
+ "coverage": 0.815,
+ "judge_cost": 0.6593392
+}

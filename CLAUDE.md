@@ -36,10 +36,10 @@ All commands auto-save to `.sourceatlas/`. Use `--force` to skip cache and re-an
 
 ## Must Follow
 
-### GitButler Workflow
-- **Never use `git commit`** - GitButler manages all commits
-- Focus on code, let GitButler handle version control
-- When done, stop and let GitButler hooks execute
+### Git Workflow
+- Plain git (GitButler was dropped 2026-12)
+- Never commit directly to `main`: work on a `feature/…`, `fix/…`, `docs/…` or `ci/…` branch
+- Changes land on `main` through a pull request
 
 ### Analysis Principles (from Constitution)
 1. **Information Theory** - High-entropy files first (configs, docs, models)

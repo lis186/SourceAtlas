@@ -1,0 +1,26 @@
+{
+ "facts": {
+  "F1": 0.5,
+  "F2": 0.5,
+  "F3": 0.5,
+  "F4": 1,
+  "F5": 1,
+  "F6": 0,
+  "F7": 0,
+  "F8": 1,
+  "F9": 0,
+  "F10": 0.5,
+  "F11": 0.5,
+  "F12": 1
+ },
+ "errors": [
+  {
+   "claim": "The dev group pins `>=2.9.0,<3.0.0` (`pyproject.toml:154`).",
+   "why": "The capped pin belongs to the `github-actions` dependency group, not a dev group. The line number and constraint are correct, but the group is mislabeled."
+  }
+ ],
+ "extra_value": "Gives correct counts: 16 runtime .py files import pydantic, plus 5 .agents markdown matches, and it notes the docstring-only imports. It also gives exact uv.lock line refs for the resolved pydantic and pydantic-core versions and confirms there are no v1-style API calls.",
+ "usefulness": 6,
+ "coverage": 0.556,
+ "judge_cost": 0.2650204
+}

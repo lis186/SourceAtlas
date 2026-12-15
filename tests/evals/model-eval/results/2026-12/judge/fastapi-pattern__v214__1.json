@@ -1,0 +1,21 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 1,
+  "F4": 1,
+  "F5": 1,
+  "F6": 1,
+  "F7": 1,
+  "F8": 1,
+  "F9": 0.5,
+  "F10": 0.5,
+  "F11": 1,
+  "F12": 1
+ },
+ "errors": [],
+ "extra_value": "Beyond the rubric, the answer gives verified repo tooling details: the lint and pytest config (strict markers, filterwarnings=error, docs_src counted in coverage). It also covers the paired _py310/_an_py310 docs_src convention with parametrized tutorial tests, the vestigial async_exit_stack parameter, and the fact that the override rebuild does not pass use_cache.",
+ "usefulness": 9,
+ "coverage": 0.94,
+ "judge_cost": 0.327576
+}

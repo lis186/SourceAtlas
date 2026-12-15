@@ -1,0 +1,87 @@
+{
+ "facts": [
+  {
+   "id": "F1",
+   "fact": "The project is FastAPI, a Python web framework library for building APIs (not an application). The version is 0.141.1, defined in fastapi/__init__.py, which pdm-backend reads as the package version source. The package re-exports its public API (FastAPI, APIRouter, Depends, Query, Body, HTTPException, etc.) from fastapi/__init__.py.",
+   "evidence": "fastapi/__init__.py:3",
+   "weight": 3
+  },
+  {
+   "id": "F2",
+   "fact": "Core tech stack: it is built on Starlette (>=0.46.0) for ASGI/HTTP handling and on Pydantic v2 (>=2.9.0) for validation and serialization. It requires Python >=3.10 and is built with pdm-backend.",
+   "evidence": "pyproject.toml:45",
+   "weight": 3
+  },
+  {
+   "id": "F3",
+   "fact": "The FastAPI application class subclasses Starlette (class FastAPI(Starlette)) and delegates routing to an internal fastapi.routing.APIRouter stored as self.router. Methods like add_api_route and include_router forward to that router.",
+   "evidence": "fastapi/applications.py:42",
+   "weight": 3
+  },
+  {
+   "id": "F4",
+   "fact": "Request pipeline: APIRoute wraps the handler from get_request_handler with request_response. Per request, get_request_handler parses the body, calls solve_dependencies, raises RequestValidationError on errors, runs the endpoint (sync endpoints go through run_in_threadpool), and validates/serializes the output with serialize_response, which can raise ResponseValidationError.",
+   "evidence": "fastapi/routing.py:375",
+   "weight": 3
+  },
+  {
+   "id": "F5",
+   "fact": "The dependency injection system is in fastapi/dependencies/. get_dependant builds a Dependant tree by inspecting function signatures, and solve_dependencies resolves it recursively at request time. It supports dependency_overrides, a per-request dependency_cache (use_cache), and yield/generator dependencies managed through AsyncExitStack with 'function' or 'request' scope.",
+   "evidence": "fastapi/dependencies/utils.py:586",
+   "weight": 3
+  },
+  {
+   "id": "F6",
+   "fact": "OpenAPI generation: FastAPI.openapi() calls get_openapi in fastapi/openapi/utils.py (default OpenAPI version 3.1.0) and caches the result in app.openapi_schema, regenerating it when the routes version changes. setup() registers the /openapi.json, Swagger UI (/docs), and ReDoc (/redoc) routes using the HTML helpers in fastapi/openapi/docs.py.",
+   "evidence": "fastapi/applications.py:1070",
+   "weight": 2
+  },
+  {
+   "id": "F7",
+   "fact": "User-facing parameter declarations are split into two layers. fastapi/param_functions.py has the functions (Query, Path, Body, Form, File, Header, Cookie, Depends, Security). These return instances of the classes in fastapi/params.py, where Param/Body subclass Pydantic's FieldInfo.",
+   "evidence": "fastapi/param_functions.py:2283",
+   "weight": 2
+  },
+  {
+   "id": "F8",
+   "fact": "FastAPI overrides Starlette's build_middleware_stack to order the stack as ServerErrorMiddleware → user middleware → ExceptionMiddleware → FastAPI's AsyncExitStackMiddleware. The router asserts that 'fastapi_middleware_astack' is in the request scope.",
+   "evidence": "fastapi/applications.py:1020",
+   "weight": 2
+  },
+  {
+   "id": "F9",
+   "fact": "Pydantic compatibility code is isolated in fastapi/_compat/ (shared.py and v2.py, including a ModelField wrapper). Pydantic v1 models (pydantic.v1) are explicitly rejected with PydanticV1NotSupportedError.",
+   "evidence": "fastapi/utils.py:66",
+   "weight": 2
+  },
+  {
+   "id": "F10",
+   "fact": "Convention: public API parameters are documented inline with typing.Annotated[..., Doc(...)] from the annotated_doc package. This is why files like applications.py (~4.8k lines), routing.py (~6.4k lines), and param_functions.py (~2.5k lines) are very large.",
+   "evidence": "fastapi/applications.py:6",
+   "weight": 2
+  },
+  {
+   "id": "F11",
+   "fact": "Testing and quality tooling: pytest is configured with warnings treated as errors (filterwarnings = error) and a timeout; mypy runs in strict mode with the pydantic plugin. scripts/test.sh runs pytest with xdist and PYTHONPATH=./docs_src, and tests/test_tutorial exercises the code examples in docs_src.",
+   "evidence": "pyproject.toml:204",
+   "weight": 1
+  },
+  {
+   "id": "F12",
+   "fact": "Other modules: fastapi/security/ (OAuth2PasswordBearer, HTTPBasic/Bearer, APIKey*, OpenIdConnect built on SecurityBase), encoders.jsonable_encoder, exceptions (HTTPException, RequestValidationError), and thin Starlette re-export modules such as middleware/cors.py and responses. The `fastapi` CLI entry point (fastapi.cli:main) only delegates to the optional fastapi-cli package.",
+   "evidence": "fastapi/cli.py:1",
+   "weight": 1
+  }
+ ],
+ "common_errors": [
+  "Claiming FastAPI implements its own HTTP server or ASGI core. It relies on Starlette, and servers such as Uvicorn come only through the optional 'standard' extra.",
+  "Stating that Pydantic v1 is still supported or that there is a v1/v2 dual-compat layer. v1 models now raise PydanticV1NotSupportedError, and _compat contains only shared.py and v2.py.",
+  "Saying uvicorn, httpx, jinja2, or python-multipart are core dependencies. They are optional extras; the core deps are starlette, pydantic, typing-extensions, typing-inspection, and annotated-doc.",
+  "Describing this repo as a sample FastAPI application or a web service rather than the framework library itself.",
+  "Claiming the OpenAPI schema is regenerated on every request. It is cached in app.openapi_schema and rebuilt only when the routes version changes.",
+  "Claiming sync endpoints block the event loop. They run via run_in_threadpool.",
+  "Stating the wrong Python minimum (e.g. 3.7 or 3.8) or a wrong version number; it requires >=3.10 and the version is 0.141.1.",
+  "Saying the build uses setuptools or Poetry; the build backend is pdm-backend, with uv.lock for the dev environment.",
+  "Asserting that the fastapi CLI's run/dev commands are implemented in this repo. fastapi/cli.py only wraps the external fastapi_cli package."
+ ]
+}

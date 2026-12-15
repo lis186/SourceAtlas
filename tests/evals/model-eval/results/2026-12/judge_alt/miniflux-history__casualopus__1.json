@@ -1,0 +1,30 @@
+{
+ "facts": {
+  "F1": 0.5,
+  "F2": 0,
+  "F3": 0.5,
+  "F4": 0.5,
+  "F5": 0.5,
+  "F6": 0.5,
+  "F7": 1,
+  "F8": 0.5,
+  "F9": 0.5,
+  "F10": 0,
+  "F11": 0.5,
+  "F12": 0.5
+ },
+ "errors": [
+  {
+   "claim": "Frédéric Guillot has the most commits (680 non-merge)",
+   "why": "git shortlog --no-merges shows 1,338 commits under 'Frédéric Guillot' alone, about twice the stated figure."
+  },
+  {
+   "claim": "dependabot has made 380 commits",
+   "why": "git log --author=dependabot counts 428 commits."
+  }
+ ],
+ "extra_value": "Gives a useful long-range view: per-year commit counts (accurate to within a few commits), v2.0.0 arriving two months after the first commit as the Miniflux 2 rewrite, the spacing of minor releases, and jvoisin's rise to 100+ commits a year from 2024 as the cause of the activity jump.",
+ "usefulness": 6,
+ "coverage": 0.458,
+ "judge_cost": 0.29252439999999996
+}

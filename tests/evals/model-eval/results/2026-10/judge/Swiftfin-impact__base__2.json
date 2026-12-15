@@ -1,0 +1,30 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 1,
+  "F4": 1,
+  "F5": 1,
+  "F6": 1,
+  "F7": 1,
+  "F8": 0.5,
+  "F9": 1,
+  "F10": 1,
+  "F11": 0.5,
+  "F12": 1
+ },
+ "errors": [
+  {
+   "claim": "ServerConnectionManager.swift:212 uses userSession without a guard",
+   "why": "Line 206 does `guard ..., let userSession else { return }`, so the access at :212 is guarded."
+  },
+  {
+   "claim": "AutoPlayActionButton's in-place write relies on UserState having reference semantics; making it a struct would break persistence",
+   "why": "UserState is already a struct (SwiftfinStore.State.User). `data` has a nonmutating setter that writes through to StoredValues, so the write persists because of that setter, not because of reference semantics."
+  }
+ ],
+ "extra_value": "Beyond the rubric, the answer finds the deep-link identity comparison at UserSessionManager:154, the UserSessionState persistence format, the @MainActor isolation gap for serverSocketManager, and a long, concrete list of DI and view call sites.",
+ "usefulness": 8,
+ "coverage": 0.931,
+ "judge_cost": 0.9573491999999999
+}

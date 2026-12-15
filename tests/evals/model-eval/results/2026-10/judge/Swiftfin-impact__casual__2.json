@@ -1,0 +1,34 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 0.5,
+  "F4": 0.5,
+  "F5": 0.5,
+  "F6": 0.5,
+  "F7": 1,
+  "F8": 0,
+  "F9": 0,
+  "F10": 0,
+  "F11": 0.5,
+  "F12": 0.5
+ },
+ "errors": [
+  {
+   "claim": "ViewModel provides requireClient(), requireServer() and requireUser() helpers (ViewModel.swift:36-59)",
+   "why": "Those methods don't exist. Besides requireUserSession(), the helpers are the throwing computed properties authenticatedClient, authenticatedServer and authenticatedUser."
+  },
+  {
+   "claim": "The deep-link path also constructs UserSession",
+   "why": "session(for:) at UserSessionManager.swift:216 returns a (server, user) tuple. The only UserSession construction is in resolveStoredSession()."
+  },
+  {
+   "claim": "If you make the session cached or long-lived, stale sessions can leak across account switches",
+   "why": "This implies the factory isn't cached today. The currentUserSession Factory is already `.cached` (UserSessionManager.swift:24-27); that is why the manager has to call reset()."
+  }
+ ],
+ "extra_value": "It correctly notes that the 55-file grep count is inflated by UserSessionManager/State/Error/Service name matches. It also lists direct currentUserSession() callers beyond the rubric, such as LogFile, BaseItemDto+Images/Poster, AutoPlayActionButton and ServerUsersRow, which all check out.",
+ "usefulness": 6,
+ "coverage": 0.517,
+ "judge_cost": 0.8668808
+}

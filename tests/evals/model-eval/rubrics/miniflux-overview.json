@@ -1,0 +1,88 @@
+{
+ "facts": [
+  {
+   "id": "F1",
+   "fact": "Miniflux is a self-hosted, minimalist web-based RSS/Atom/JSON feed reader written in Go. It is a single binary whose main.go only calls cli.Parse(). The Go module is miniflux.app/v2, and it targets Go 1.26.",
+   "evidence": "main.go:11, go.mod:1-6",
+   "weight": 3
+  },
+  {
+   "id": "F2",
+   "fact": "PostgreSQL is the only supported database. It is accessed through database/sql with the lib/pq driver and hand-written SQL in internal/storage (no ORM). A single Storage struct wraps *sql.DB.",
+   "evidence": "internal/database/postgresql.go:10-15, internal/storage/storage.go:13-20",
+   "weight": 3
+  },
+  {
+   "id": "F3",
+   "fact": "Schema migrations live in one ordered Go slice of functions (internal/database/migrations.go), and schemaVersion equals len(migrations). Migrate runs each pending migration in its own transaction and records progress in the schema_version table. New migrations must be appended at the end. Migrations run only with the -migrate flag or when RUN_MIGRATIONS is set (off by default); otherwise startup aborts if the schema is out of date (IsSchemaUpToDate).",
+   "evidence": "internal/database/migrations.go:13-16, internal/database/database.go:13-60, internal/cli/cli.go:216-224",
+   "weight": 3
+  },
+  {
+   "id": "F4",
+   "fact": "The CLI entry point in internal/cli/cli.go parses flags (e.g. -migrate, -create-admin, -reset-password, -refresh-feeds, -run-cleanup-tasks, -config-dump, -healthcheck). It loads config from an optional file first and then from environment variables, builds static asset bundles, connects to the DB, and then either runs a one-shot command or starts the daemon.",
+   "evidence": "internal/cli/cli.go:60-78, internal/cli/cli.go:80-95, internal/cli/cli.go:144-170",
+   "weight": 2
+  },
+  {
+   "id": "F5",
+   "fact": "Configuration is a global singleton, config.Opts, built from a table of options with defaults in internal/config/options.go. Examples: WORKER_POOL_SIZE=16, POLLING_FREQUENCY=60 minutes, BATCH_SIZE=100, POLLING_SCHEDULER=round_robin (the alternative is entry_frequency), and DATABASE_URL defaults to a local postgres DSN.",
+   "evidence": "internal/config/config.go:9, internal/config/options.go:108, internal/config/options.go:487-514, internal/config/options.go:600",
+   "weight": 2
+  },
+  {
+   "id": "F6",
+   "fact": "The daemon (startDaemon) creates a worker pool, starts the scheduler goroutines (unless in maintenance mode), starts the HTTP server(s), and optionally starts the Prometheus metrics collector and systemd watchdog. It shuts down gracefully on SIGINT/SIGTERM and reloads TLS certificates on SIGHUP.",
+   "evidence": "internal/cli/daemon.go:23-121",
+   "weight": 2
+  },
+  {
+   "id": "F7",
+   "fact": "Background refresh: feedScheduler ticks at the polling frequency and uses store.NewBatchBuilder() (batch size, error limit, skip disabled feeds, next_check expired, per-host limit) to fetch jobs. It pushes them into worker.Pool, an unbuffered channel read by N goroutine workers that each call handler.RefreshFeed. A separate cleanupScheduler runs the cleanup tasks.",
+   "evidence": "internal/cli/scheduler.go:15-57, internal/worker/pool.go:42-55, internal/worker/worker.go:48",
+   "weight": 3
+  },
+  {
+   "id": "F8",
+   "fact": "The feed refresh pipeline in reader/handler.RefreshFeed has these steps: fetch with fetcher.RequestBuilder/ResponseHandler, respecting ETag/Last-Modified; parse with parser.ParseFeed, which auto-detects Atom/RSS/JSON/RDF; run processor.ProcessFeedEntries (filters, rewrite, scraper, sanitizing); persist with store.RefreshFeedEntries; push new entries to third-party integrations asynchronously in a goroutine; then update the feed icon and feed metadata.",
+   "evidence": "internal/reader/handler/handler.go:204-376, internal/reader/parser/parser.go:20-30, internal/reader/processor/processor.go:27",
+   "weight": 3
+  },
+  {
+   "id": "F9",
+   "fact": "HTTP routing (internal/http/server/routes.go) uses the standard library net/http ServeMux and mounts several surfaces on one server: the Fever API (/fever/), the Google Reader API (/accounts/ClientLogin, /reader/api/0/), the REST API (/v1/, can be disabled), Prometheus /metrics (optional), and the server-rendered web UI as a catch-all at '/'. Liveness/readiness probes are served at the root, and BASE_PATH is supported through StripPrefix.",
+   "evidence": "internal/http/server/routes.go:18-73",
+   "weight": 3
+  },
+  {
+   "id": "F10",
+   "fact": "The REST API in internal/api authenticates with either an X-Auth-Token API key or HTTP Basic auth, and uses Go 1.22+ method/path patterns (e.g. 'GET /v1/users/{identifier}'). The web UI (internal/ui) uses cookie web sessions plus CSRF middleware. A Go client library for the REST API lives in the top-level client/ directory.",
+   "evidence": "internal/api/middleware.go:38-101, internal/api/api.go:20-37, internal/ui/ui.go:20-184, client/client.go",
+   "weight": 2
+  },
+  {
+   "id": "F11",
+   "fact": "The UI is server-rendered from Go html/template files embedded with go:embed (internal/template/templates). Static CSS, vanilla JS (app.js, keyboard_handler.js, service_worker.js, webauthn_handler.js) and binary assets are also embedded and bundled/minified at startup (static.Generate*Bundles). There is no separate JS framework or frontend build step.",
+   "evidence": "internal/template/engine.go:15-19, internal/ui/static/static.go:33-36, internal/cli/cli.go:144-154",
+   "weight": 2
+  },
+  {
+   "id": "F12",
+   "fact": "Security-relevant subsystems: feed HTML is sanitized with an allowlist of tags and attributes (reader/sanitizer SanitizeHTML); media proxy URLs are signed with HMAC-SHA256 (internal/mediaproxy); and there are 30+ third-party integrations under internal/integration (e.g. wallabag, pinboard, telegrambot, webhook, notion, readwise).",
+   "evidence": "internal/reader/sanitizer/sanitizer.go:21, internal/reader/sanitizer/sanitizer.go:165, internal/mediaproxy/url.go:27, internal/integration/integration.go:511",
+   "weight": 1
+  }
+ ],
+ "common_errors": [
+  "Claiming Miniflux supports SQLite or MySQL, or uses an ORM such as GORM or sqlx. It is PostgreSQL-only with raw SQL via lib/pq.",
+  "Claiming it uses a third-party HTTP router or web framework (gorilla/mux, gin, echo, chi). Routing uses the standard library net/http ServeMux with method patterns.",
+  "Claiming the frontend is a React/Vue/SPA with an npm/webpack build. The UI is server-rendered Go templates with embedded vanilla JS.",
+  "Claiming migrations are SQL files in a migrations/ directory or use golang-migrate. They are Go functions in a slice in internal/database/migrations.go.",
+  "Claiming migrations run automatically on every startup by default. RUN_MIGRATIONS defaults to false and startup fails if the schema is outdated.",
+  "Claiming there is an external job queue (Redis, RabbitMQ, cron). Feed refresh uses in-process goroutines driven by time.Tick and a channel-based worker pool.",
+  "Claiming environment variables are overridden by the config file. The file is parsed first and environment variables are applied afterward.",
+  "Claiming the Fever or Google Reader APIs are separate services or plugins. They are packages mounted on the same HTTP server.",
+  "Claiming packages live under pkg/ or that the application code is importable as a library. Application code is under internal/, and only client/ is a public package.",
+  "Stating a wrong default worker count or polling interval (the defaults are 16 workers and 60 minutes)."
+ ]
+}

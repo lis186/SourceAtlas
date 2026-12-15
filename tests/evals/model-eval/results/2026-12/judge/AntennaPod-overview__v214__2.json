@@ -1,0 +1,26 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 1,
+  "F4": 1,
+  "F5": 1,
+  "F6": 1,
+  "F7": 1,
+  "F8": 0.5,
+  "F9": 0.5,
+  "F10": 1,
+  "F11": 0.5,
+  "F12": 1
+ },
+ "errors": [
+  {
+   "claim": "AntennaPod 3.12.1 is ... in about 45 Gradle modules",
+   "why": "settings.gradle has 37 include lines (about 37 modules including app-wearos), not about 45."
+  }
+ ],
+ "extra_value": "Beyond the rubric, the answer gives line counts that check out (PlaybackService has 2074 lines, PodDBAdapter 1617, DBWriter 1003, DBUpgrader 360) and dependency versions that check out (AGP 9.0.1, media3 1.10.0, OkHttp 4.12, RxJava 3.1.5, jsoup 1.15.1, commons-io 2.5, Guava 31). It also identifies the DatabaseExecutor thread name, the Robolectric workaround comment in PodcastApp, and the AGENTS.md and copilot-setup-steps AI tooling.",
+ "usefulness": 8,
+ "coverage": 0.897,
+ "judge_cost": 0.3468354
+}

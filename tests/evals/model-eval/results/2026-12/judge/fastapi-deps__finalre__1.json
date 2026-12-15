@@ -1,0 +1,34 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 1,
+  "F4": 1,
+  "F5": 1,
+  "F6": 0.5,
+  "F7": 0.5,
+  "F8": 1,
+  "F9": 0.5,
+  "F10": 0.5,
+  "F11": 1,
+  "F12": 1
+ },
+ "errors": [
+  {
+   "claim": "BaseModel usage is counted across applications.py and routing.py.",
+   "why": "The `from pydantic import BaseModel` lines in applications.py (792, 2358, ...) and routing.py (4038, ...) sit inside Doc() and docstring examples, not runtime code, so they inflate the count."
+  },
+  {
+   "claim": "ConfigDict is used in openapi/models.py:60.",
+   "why": "openapi/models.py never imports ConfigDict. `BaseModelWithConfig` uses a plain dict literal, `model_config = {\"extra\": \"allow\"}`."
+  },
+  {
+   "claim": "Field is used once, in sse.py.",
+   "why": "_compat/v2.py also imports Field (line 21) and calls it (line 161) to rebuild the FieldInfo."
+  }
+ ],
+ "extra_value": "The answer adds useful context beyond the rubric: the pydantic-ai docs dependency, the ruff known-third-party setting, the exclusion of docs_src/pydantic_v1_in_v2 from lint and tests, rough counts for docs_src, tests and scripts, a warning-suppression risk, and a practical migration checklist.",
+ "usefulness": 8,
+ "coverage": 0.852,
+ "judge_cost": 0.349053
+}

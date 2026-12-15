@@ -1,0 +1,86 @@
+{
+ "facts": [
+  {
+   "fact": "The user-initiated entry point is DownloadActionButton.onClick. It returns early if the episode has no media or is already downloading or downloaded. It then calls DownloadServiceInterface.get().downloadNow(...), either directly when NetworkUtils.isEpisodeDownloadAllowed() is true (or a recent bypass applies), or through a mobile-data confirmation dialog with 'download later' (ignoreConstraints=false) and 'allow this time' (ignoreConstraints=true) options.",
+   "evidence": "app/src/main/java/de/danoeh/antennapod/actionbutton/DownloadActionButton.java:49-89",
+   "weight": 2,
+   "id": "F1"
+  },
+  {
+   "fact": "DownloadServiceInterface is an abstraction whose concrete implementation, DownloadServiceInterfaceImpl, is registered at app startup via DownloadServiceInterface.setImpl in ClientConfigurator.",
+   "evidence": "app/src/main/java/de/danoeh/antennapod/ClientConfigurator.java:50",
+   "weight": 2,
+   "id": "F2"
+  },
+  {
+   "fact": "DownloadServiceInterfaceImpl schedules a WorkManager OneTimeWorkRequest for EpisodeDownloadWorker through enqueueUniqueWork, keyed on the media download URL with ExistingWorkPolicy.KEEP. The request carries the media ID as input data and has WORK_TAG and episode-URL tags. downloadNow marks the work expedited; download() (used by auto-download and multi-select) does not.",
+   "evidence": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/DownloadServiceInterfaceImpl.java:27-60",
+   "weight": 3,
+   "id": "F3"
+  },
+  {
+   "fact": "Network constraints: if ignoreConstraints is true, only CONNECTED is required. Otherwise getConstraints() requires CONNECTED when mobile episode downloads are allowed and UNMETERED when they are not.",
+   "evidence": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/DownloadServiceInterfaceImpl.java:30-34,62-70",
+   "weight": 2,
+   "id": "F4"
+  },
+  {
+   "fact": "While building the request, if the item is not in the queue and the 'enqueue downloaded episodes' preference is on, the item is added to the queue via DBWriter.addQueueItem and the work is tagged WORK_DATA_WAS_QUEUED. cancel() later uses that tag to remove the item from the queue again.",
+   "evidence": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/DownloadServiceInterfaceImpl.java:54-57",
+   "weight": 1,
+   "id": "F5"
+  },
+  {
+   "fact": "EpisodeDownloadWorker.doWork loads the FeedMedia from the database with DBReader.getFeedMedia(mediaId) and returns failure if it is null. It builds a DownloadRequest with DownloadRequestCreator.create(media) and starts a progress-updater thread that calls setProgressAsync and posts a notification about once per second. If the result is failure, it deletes the destination file.",
+   "evidence": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/episode/EpisodeDownloadWorker.java:57-121",
+   "weight": 3,
+   "id": "F6"
+  },
+  {
+   "fact": "DownloadRequestCreator.create(FeedMedia) chooses the destination file. It reuses an existing partial file (media.getLocalFileUrl()) for resume; otherwise the path is <dataFolder>/media/<sanitized feed title>/<sanitized episode title>.<mediaId>.<ext>, the base name is truncated to 220 characters, findUnusedFile resolves name collisions, and feed username/password are attached for authentication.",
+   "evidence": "net/download/service-interface/src/main/java/de/danoeh/antennapod/net/download/serviceinterface/DownloadRequestCreator.java:36-58,92-121",
+   "weight": 2,
+   "id": "F7"
+  },
+  {
+   "fact": "performDownload creates the destination file and saves the local file URL to the database before downloading (DBWriter.setMediaDownloadInformation). It then gets a Downloader from DefaultDownloaderFactory, which returns an HttpDownloader only for http/https URLs and null otherwise (null leads to Result.failure). It holds a WifiLock around downloader.call().",
+   "evidence": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/episode/EpisodeDownloadWorker.java:138-181",
+   "weight": 2,
+   "id": "F8"
+  },
+  {
+   "fact": "The network boundary is HttpDownloader.download(). It sends an OkHttp request through AntennapodHttpClient.getHttpClient() (newCall retries with HTTP/1.1 on PROTOCOL_ERROR), sets Accept-Encoding: identity for media, and adds a Range: bytes=N- header (plus If-Range) to resume a partial file. It writes the body to a RandomAccessFile in 8 KB chunks, seeking to the offset on a 206 response, and updates soFar and progressPercent.",
+   "evidence": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/HttpDownloader.java:52-175,247-263",
+   "weight": 3,
+   "id": "F9"
+  },
+  {
+   "fact": "HttpDownloader maps failures to DownloadError values: 401 → UNAUTHORIZED, 403 → FORBIDDEN, 404/410 → NOT_FOUND, other HTTP codes → HTTP_DATA_ERROR; a text/* response under 100 KB → ERROR_FILE_TYPE; insufficient free space from StatFs or ENOSPC → NOT_ENOUGH_SPACE (ENOSPC also deletes the file); bytes received not matching the expected size → IO_WRONG_SIZE; plus exception-based errors such as MALFORMED_URL, CONNECTION_ERROR (timeout), UNKNOWN_HOST, IO_BLOCKED, CERTIFICATE and IO_ERROR.",
+   "evidence": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/feed/remote/HttpDownloader.java:113-124,161-166,190-198,208-239,281-299",
+   "weight": 3,
+   "id": "F10"
+  },
+  {
+   "fact": "Worker result handling: a cancelled download (user cancel, or onStopped/preemption calling downloader.cancel()) returns success. A successful download runs MediaDownloadedHandler, logs status with DBWriter.addDownloadStatus and returns success. A 416 HTTP_DATA_ERROR deletes the file and retries. FORBIDDEN, NOT_FOUND, UNAUTHORIZED and IO_BLOCKED fail immediately with an error notification. Other errors call Result.retry() until getRunAttemptCount() >= 2, then fail (3 attempts in total). Every failure is written to the download log with DBWriter.addDownloadStatus.",
+   "evidence": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/episode/EpisodeDownloadWorker.java:171-231",
+   "weight": 3,
+   "id": "F11"
+  },
+  {
+   "fact": "MediaDownloadedHandler.run marks the media as downloaded and sets its file path and size. It extracts chapters (embedded, or from a Podcast Index URL) and the transcript, and reads the duration with MediaMetadataRetriever. It saves with DBWriter.setFeedMedia and DBWriter.setFeedItem (after disabling auto-download for the item); an ExecutionException becomes ERROR_DB_ACCESS_ERROR. For subscribed feeds it enqueues an EpisodeAction.DOWNLOAD in the sync queue.",
+   "evidence": "net/download/service/src/main/java/de/danoeh/antennapod/net/download/service/episode/MediaDownloadedHandler.java:46-118",
+   "weight": 2,
+   "id": "F12"
+  }
+ ],
+ "common_errors": [
+  "Claiming that episode downloads run in a foreground/Android Service (e.g. DownloadService) or an ExecutorService queue instead of WorkManager's EpisodeDownloadWorker.",
+  "Claiming that the download uses HttpURLConnection, Retrofit, or Android DownloadManager instead of OkHttp via AntennapodHttpClient.",
+  "Claiming that failed downloads retry indefinitely or with a custom backoff loop, rather than WorkManager Result.retry() capped by getRunAttemptCount() >= 2.",
+  "Claiming that 401/403/404 errors are retried (they fail fast), or that a cancelled/preempted download returns Result.failure (it returns success).",
+  "Claiming that the database is only updated after a successful download (the local file URL is written by setMediaDownloadInformation before the download starts, and failures are logged via addDownloadStatus).",
+  "Conflating the feed-refresh flow (FeedUpdateWorker/FeedParserTask, DownloadRequestCreator.create(Feed), If-Modified-Since/304 handling) with the episode media download flow.",
+  "Claiming that downloads always require Wi-Fi; the constraint is CONNECTED when mobile downloads are allowed or bypassed, and UNMETERED otherwise.",
+  "Saying that EpisodeDownloadWorker deletes the partial file on retry for all errors; it deletes it only on 416 and on final failure, keeping partial files so later attempts can resume with a Range header."
+ ]
+}

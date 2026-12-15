@@ -1,0 +1,81 @@
+{
+ "facts": [
+  {
+   "id": "F1",
+   "fact": "lib/pq is a direct dependency pinned at v1.12.3 in go.mod, with checksums in go.sum. It is the only PostgreSQL driver: there is no pgx or other driver in go.mod.",
+   "evidence": "go.mod:13",
+   "weight": 3
+  },
+  {
+   "id": "F2",
+   "fact": "The driver is registered by a blank import in internal/database/postgresql.go. It is used through database/sql as sql.Open(\"postgres\", dsn) inside NewConnectionPool, which cli.go calls. Swapping drivers means changing this import and the driver name string.",
+   "evidence": "internal/database/postgresql.go:10",
+   "weight": 3
+  },
+  {
+   "id": "F3",
+   "fact": "Apart from the driver import, all direct pq API use is in 7 files under internal/storage: user.go, entry_pagination_builder.go, enclosure.go, category.go, feed_query_builder.go, entry.go and entry_query_builder.go. Counting postgresql.go, 8 non-test Go files import lib/pq.",
+   "evidence": "internal/storage/entry.go:16",
+   "weight": 3
+  },
+  {
+   "id": "F4",
+   "fact": "pq.Array is the most-used API, with about 11 call sites. They pass Go slices as Postgres array parameters, for example entry tags in entry.go:139/202, entry ID lists in entry.go:423/450/459 and enclosure.go:82, and titles/URLs used with <> ALL($n) in category.go:262 and enclosure.go:212. They also include the tag filters in entry_query_builder.go:163 and entry_pagination_builder.go:96.",
+   "evidence": "internal/storage/entry.go:423",
+   "weight": 3
+  },
+  {
+   "id": "F5",
+   "fact": "pq.Array is also used on the read side. entry_query_builder.go scans the tags column into entry.Tags with pq.Array(&entry.Tags), which relies on pq's sql.Scanner array implementation.",
+   "evidence": "internal/storage/entry_query_builder.go:394",
+   "weight": 2
+  },
+  {
+   "id": "F6",
+   "fact": "There are two typed array helpers: pq.Int64Array for e.id = ANY($n) in WithEntryIDs, and pq.StringArray for e.status = ANY($n) in WithStatuses. Both are in entry_query_builder.go.",
+   "evidence": "internal/storage/entry_query_builder.go:124",
+   "weight": 2
+  },
+  {
+   "id": "F7",
+   "fact": "pq.QuoteIdentifier is used about 7 times to put dynamic column names into SQL. The sites are the ASC/DESC branches of WithSorting in entry_query_builder.go:194/196 and feed_query_builder.go:73/75, the pagination order in entry_pagination_builder.go:210, and the OAuth2 field lookups UserByField/AnotherUserWithFieldExists in user.go:470/476. These are a security-relevant identifier-quoting dependency, and any replacement needs an equivalent such as pgx.Identifier.Sanitize.",
+   "evidence": "internal/storage/user.go:476",
+   "weight": 3
+  },
+  {
+   "id": "F8",
+   "fact": "In total there are about 20 pq.* call sites across 3 API categories: array wrapping (Array, Int64Array, StringArray), identifier quoting (QuoteIdentifier), and driver registration. The code does not use pq.Error, error-code checks, LISTEN/NOTIFY (pq.Listener), CopyIn or pq-specific connectors.",
+   "evidence": "internal/storage/feed_query_builder.go:73",
+   "weight": 2
+  },
+  {
+   "id": "F9",
+   "fact": "The code has an indirect coupling to pq behaviour in internal/reader/date/parser.go. checkTimezoneRange forces UTC for timezone offsets outside −12h..+14h specifically to avoid the \"pq: time zone displacement out of range\" error.",
+   "evidence": "internal/reader/date/parser.go:367",
+   "weight": 2
+  },
+  {
+   "id": "F10",
+   "fact": "The DATABASE_URL default is a libpq-style key/value DSN (\"user=postgres password=postgres dbname=miniflux2 sslmode=disable\"). A replacement driver must accept the same DSN formats and sslmode parameters.",
+   "evidence": "internal/config/options.go:187",
+   "weight": 1
+  },
+  {
+   "id": "F11",
+   "fact": "The tag filters rely on Postgres-side casts of the array parameter, LOWER($n::text)::text[], with pq.Array(tags). This depends on pq sending arrays in text-literal encoding, so changing drivers or array encoding could break it.",
+   "evidence": "internal/storage/entry_pagination_builder.go:96",
+   "weight": 1
+  }
+ ],
+ "common_errors": [
+  "Claiming the project uses pgx, sqlx, GORM or another ORM alongside or instead of lib/pq",
+  "Claiming lib/pq is only an indirect or transitive dependency, or giving a wrong version (e.g. v1.10.x)",
+  "Stating that the code inspects *pq.Error or Postgres error codes such as 23505 for unique violations",
+  "Claiming the code uses pq.Listener / LISTEN/NOTIFY, pq.CopyIn, or pq.NullTime",
+  "Saying pq usage is limited to the database package, and missing the internal/storage files",
+  "Omitting pq.QuoteIdentifier or treating it as trivial, when it guards dynamic column names in sorting and OAuth2 user lookups",
+  "Stating pq is used in test files (no _test.go file imports lib/pq)",
+  "Counting the 'pq' string in parser.go as a direct API import rather than a behavioural/error-message coupling",
+  "Claiming the driver is registered as \"pq\" or \"postgresql\" rather than \"postgres\""
+ ]
+}

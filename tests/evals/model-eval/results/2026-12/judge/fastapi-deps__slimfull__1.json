@@ -1,0 +1,26 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 0.5,
+  "F4": 1,
+  "F5": 0.5,
+  "F6": 0.5,
+  "F7": 0,
+  "F8": 0,
+  "F9": 0.5,
+  "F10": 0,
+  "F11": 0.5,
+  "F12": 1
+ },
+ "errors": [
+  {
+   "claim": "pyproject.toml:154 `>=2.9.0,<3.0.0` is a 'dev pin', and the recommendation calls it a '<3.0.0 cap'.",
+   "why": "Line 154 is in the `github-actions` dependency group, not a dev group. Calling it a cap suggests pydantic is bounded below 3.0, but the runtime dependency has no upper bound."
+  }
+ ],
+ "extra_value": "It points out that pytest `filterwarnings = \"error\"` (pyproject.toml:230-231) turns any new Pydantic deprecation warning into a test failure, which is a real upgrade risk the rubric does not list.",
+ "usefulness": 5,
+ "coverage": 0.574,
+ "judge_cost": 0.3383008
+}

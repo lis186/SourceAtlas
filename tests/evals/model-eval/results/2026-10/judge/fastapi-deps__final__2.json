@@ -1,0 +1,30 @@
+{
+ "facts": {
+  "F1": 0.5,
+  "F2": 0.75,
+  "F3": 0.75,
+  "F4": 1,
+  "F5": 1,
+  "F6": 0.5,
+  "F7": 0,
+  "F8": 0.5,
+  "F9": 0,
+  "F10": 0.5,
+  "F11": 1,
+  "F12": 0.5
+ },
+ "errors": [
+  {
+   "claim": "Models defined by the library are only ServerSentEvent (sse.py:52) and the OpenAPI models",
+   "why": "fastapi/security/http.py:16,29 also define HTTPBasicCredentials and HTTPAuthorizationCredentials as BaseModel subclasses."
+  },
+  {
+   "claim": "Risk: the '<3.0.0 cap' at pyproject.toml:154 means a Pydantic 3 release would need a deliberate port",
+   "why": "That cap belongs only to the github-actions dependency group. The runtime dependency at pyproject.toml:46 has no upper bound, so the answer presents a dev-group pin as if it constrained the library."
+  }
+ ],
+ "extra_value": "It also flags private `_type_adapter.core_schema` accesses (v2.py:248,332), code copied from pydantic internals in shared.py, and the pydantic-ai, ruff known-third-party and docs_src test-exclusion details.",
+ "usefulness": 7,
+ "coverage": 0.611,
+ "judge_cost": 0.7725763999999999
+}

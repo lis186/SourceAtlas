@@ -1,0 +1,34 @@
+{
+ "facts": {
+  "F1": 0.5,
+  "F2": 0.5,
+  "F3": 1,
+  "F4": 0.5,
+  "F5": 1,
+  "F6": 0.5,
+  "F7": 0.5,
+  "F8": 0.5,
+  "F9": 0,
+  "F10": 0.5,
+  "F11": 0,
+  "F12": 0.5
+ },
+ "errors": [
+  {
+   "claim": "checkstyle, spotbugs, ktlint and lint run in .github/workflows/checks.yml",
+   "why": "There is no ktlint anywhere in .github/workflows. checks.yml:46 runs `./gradlew checkstyle lint`, and SpotBugs only appears in errorPrinter.py."
+  },
+  {
+   "claim": "effectively LARGE: 32 Gradle modules",
+   "why": "settings.gradle has 37 `include` declarations, not 32."
+  },
+  {
+   "claim": "ui/i18n has 53 locale directories",
+   "why": "ui/i18n/src/main/res contains 52 values-* directories, so the count is slightly off."
+  }
+ ],
+ "extra_value": "It notes the domain model (Feed/FeedItem/FeedMedia), the test count (73 *Test.java files, which checks out), the AGENTS.md conventions, and the per-module READMEs, and it gives sensible next steps.",
+ "usefulness": 5,
+ "coverage": 0.517,
+ "judge_cost": 0.3439138
+}

@@ -1,0 +1,38 @@
+{
+ "facts": {
+  "F1": 0,
+  "F2": 1,
+  "F3": 0.5,
+  "F4": 1,
+  "F5": 0.5,
+  "F6": 1,
+  "F7": 1,
+  "F8": 0.5,
+  "F9": 1,
+  "F10": 0.5,
+  "F11": 0,
+  "F12": 0
+ },
+ "errors": [
+  {
+   "claim": "The window is 2025-12-15 to 2026-12-15, covering 432 commits",
+   "why": "This uses today's calendar date, not the newest commit (2026-09-21). The analysis therefore covers only about 9 months of real history and misses roughly 80 commits from Sept–Dec 2025."
+  },
+  {
+   "claim": "json/adapter.go and rss/adapter.go have 10 co-changes",
+   "why": "git shows 7 co-commits for this pair, even within the answer's own window."
+  },
+  {
+   "claim": "options_parsing_test.go and miniflux.1 have 10 co-changes",
+   "why": "git shows 7 co-commits for this pair within the answer's window."
+  },
+  {
+   "claim": "internal/api: the third contributor is John Brayton with 2 commits; ~34 recent commits",
+   "why": "internal/api has 38 commits in the answer's window, not ~34. jvoisin also has 2, so listing John Brayton as the third contributor is shaky."
+  }
+ ],
+ "extra_value": "The LOC × revisions complexity score usefully surfaces googlereader/handler.go (1312 LOC) and the 2090-line options_parsing_test.go. The answer also notes the activity slowdown after September and gives concrete refactor suggestions (split handler.go by endpoint, extract shared Atom adapter logic).",
+ "usefulness": 6,
+ "coverage": 0.625,
+ "judge_cost": 0.3305022
+}

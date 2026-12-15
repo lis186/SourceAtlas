@@ -1,0 +1,30 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 1,
+  "F4": 1,
+  "F5": 1,
+  "F6": 1,
+  "F7": 1,
+  "F8": 0.5,
+  "F9": 0.5,
+  "F10": 0,
+  "F11": 0.5,
+  "F12": 1
+ },
+ "errors": [
+  {
+   "claim": "When an override is applied, the rebuilt dependant does not carry over `use_cache`, which the answer lists as a pitfall.",
+   "why": "solve_dependencies reads the cache flag and cache key from the original `sub_dependant` (`sub_dependant.use_cache`, `_get_cache_key(dependant=sub_dependant)`), not from the rebuilt dependant. The original `use_cache` setting still applies when an override is in place, so this pitfall is wrong."
+  },
+  {
+   "claim": "Override handling is cited at `fastapi/routing.py:593, 624-638`.",
+   "why": "Those routing.py lines are SSE/streaming response code. The override logic is at `fastapi/dependencies/utils.py:623-638`, so the citation names the wrong file."
+  }
+ ],
+ "extra_value": "Several points go beyond the rubric: special-parameter injection by type (Request, Response, BackgroundTasks, SecurityScopes); the reusable `Annotated` alias idiom taken from test_dependency_yield_scope.py; the unused `async_exit_stack` compatibility parameter; and a concrete test recipe that checks cleanup ran.",
+ "usefulness": 8,
+ "coverage": 0.86,
+ "judge_cost": 0.6863290000000001
+}

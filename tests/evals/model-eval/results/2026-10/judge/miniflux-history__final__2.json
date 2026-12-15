@@ -1,0 +1,26 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 1,
+  "F4": 1,
+  "F5": 0.5,
+  "F6": 1,
+  "F7": 0.5,
+  "F8": 1,
+  "F9": 0.5,
+  "F10": 1,
+  "F11": 0.5,
+  "F12": 0
+ },
+ "errors": [
+  {
+   "claim": "Guillot authored 27 of 34 commits in internal/api",
+   "why": "There are 39 commits touching internal/api in the window, not 34. The 27 figure is about right (git shows 25 under one name, plus other identities)."
+  }
+ ],
+ "extra_value": "The answer lines up release tags with the activity curve. It points out the cross-layer integration coupling cluster, the 10-author count on migrations.go, and that googlereader/handler.go has no handler test. Spot-checks confirmed each of these claims, and they are risk insights the rubric does not cover.",
+ "usefulness": 8,
+ "coverage": 0.804,
+ "judge_cost": 0.6389488
+}

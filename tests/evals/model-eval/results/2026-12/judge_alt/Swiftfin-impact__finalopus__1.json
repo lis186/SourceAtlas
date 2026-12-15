@@ -1,0 +1,21 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 1,
+  "F4": 1,
+  "F5": 1,
+  "F6": 1,
+  "F7": 0.5,
+  "F8": 1,
+  "F9": 1,
+  "F10": 1,
+  "F11": 1,
+  "F12": 0.5
+ },
+ "errors": [],
+ "extra_value": "Beyond the rubric, the answer finds the possible stale-client problem (didChangeServerConnection gives back the same cached session, which still holds the old lazy client). It also lists the permission-check helpers that return false when there is no session, the ItemComponentEditor protocol signature that takes a UserSession, the RootCoordinator appearance switching, and the lack of tests, and it ends with a practical migration and smoke-test checklist.",
+ "usefulness": 9,
+ "coverage": 0.94,
+ "judge_cost": 0.34820039999999997
+}

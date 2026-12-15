@@ -1,0 +1,21 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 1,
+  "F4": 0.5,
+  "F5": 0.5,
+  "F6": 0.5,
+  "F7": 1,
+  "F8": 0.5,
+  "F9": 0.5,
+  "F10": 1,
+  "F11": 0.5,
+  "F12": 1
+ },
+ "errors": [],
+ "extra_value": "It adds concrete risks that check out: the release signing falls back to placeholder keystore/password values (app/build.gradle:20-27), several dependencies are dated (commons-io 2.5, jsoup 1.15.1, guava 31.0.1, a stale kotlin-bom 1.9.24, a car-app release candidate), the legacy 2,074-line PlaybackService is still compiled, and there is a Robolectric static-state note; all of these are accurate.",
+ "usefulness": 8,
+ "coverage": 0.759,
+ "judge_cost": 0.585546
+}

@@ -1,0 +1,86 @@
+{
+ "facts": [
+  {
+   "fact": "src/lib/auth.ts exports six functions: getBearerToken, checkApiKeyAuth, checkAuth, saveAuth, hasPermission and parseShareToken. Its direct production importers are src/lib/request.ts (checkAuth), src/lib/mcp/auth.ts (checkApiKeyAuth, getBearerToken), src/app/api/auth/login/route.ts (saveAuth), src/app/api/auth/sso/route.ts (saveAuth), src/app/api/2fa/verify/route.ts (getBearerToken, saveAuth), and the permission modules website, team, entity, board, link and pixel (hasPermission).",
+   "evidence": "src/lib/request.ts:3; src/lib/mcp/auth.ts:3; src/app/api/auth/login/route.ts:1; src/app/api/auth/sso/route.ts:1; src/app/api/2fa/verify/route.ts:2; src/permissions/website.ts:1",
+   "weight": 3,
+   "id": "F1"
+  },
+  {
+   "fact": "The biggest indirect impact goes through parseRequest in src/lib/request.ts. It calls checkAuth unless skipAuth is set, and returns an unauthorized error when auth is null. About 145 API route files under src/app use parseRequest, so almost the whole authenticated REST API depends on checkAuth.",
+   "evidence": "src/lib/request.ts:51-57",
+   "weight": 3,
+   "id": "F2"
+  },
+  {
+   "fact": "The MCP endpoint depends on auth.ts indirectly: src/app/mcp/route.ts calls authenticateMcpRequest in src/lib/mcp/auth.ts, which uses getBearerToken and checkApiKeyAuth and reads auth.user.id and auth.apiKey.id.",
+   "evidence": "src/lib/mcp/auth.ts:10-41; src/app/mcp/route.ts:7",
+   "weight": 2,
+   "id": "F3"
+  },
+  {
+   "fact": "hasPermission (role-to-permission check using ROLE_PERMISSIONS) is re-exported through src/permissions/index.ts. Team-role checks for updating/deleting websites, teams, boards, links, pixels and entities all rely on it. hasPermission is declared async, so callers depend on it returning a Promise.",
+   "evidence": "src/lib/auth.ts:163-165; src/permissions/team.ts:41; src/permissions/website.ts:154",
+   "weight": 2,
+   "id": "F4"
+  },
+  {
+   "fact": "The direct unit test is src/lib/auth.test.ts. It covers API-key auth (valid key, unknown key, deleted user, blocked routes, cloud mode, lastUsedAt throttling, JWT not treated as a key), rejection of the 2FA partial token, and password-fingerprint (pwd) invalidation for both stateless JWT and Redis sessions.",
+   "evidence": "src/lib/auth.test.ts:72-275",
+   "weight": 3,
+   "id": "F5"
+  },
+  {
+   "fact": "Several tests mock '@/lib/auth', so they will not catch behavior changes in it but can break if its exports or signatures change: src/lib/mcp/auth.test.ts, src/app/api/auth/login/route.test.ts, src/app/api/2fa/verify/route.test.ts, and permissions tests (website, team, entity, link, pixel). tests/api/*.spec.ts (auth, two-factor, shares, mcp, etc.) and tests/e2e are integration suites that exercise real auth.",
+   "evidence": "src/lib/mcp/auth.test.ts:5; src/app/api/auth/login/route.test.ts:48; src/app/api/2fa/verify/route.test.ts:26; src/permissions/team.test.ts:18",
+   "weight": 2,
+   "id": "F6"
+  },
+  {
+   "fact": "Security invariant: checkAuth must reject tokens whose type is PARTIAL_AUTH_TOKEN_TYPE ('partial-auth'). Login mints these for 2FA users, and only /api/2fa/verify may accept them. Loosening this check would let someone bypass 2FA with just the password.",
+   "evidence": "src/lib/auth.ts:80-86; src/app/api/auth/login/route.ts:42-43; src/app/api/2fa/verify/route.ts:37",
+   "weight": 3,
+   "id": "F7"
+  },
+  {
+   "fact": "Password-change invalidation: checkAuth compares hash(user.password) with the token's or Redis entry's pwd fingerprint. Tokens without pwd (legacy) are still accepted. The fingerprint is produced by login and SSO through saveAuth/createSecureToken({ userId, role, pwd }), so producers and consumer of the pwd field must stay in sync. user.password is deleted before the user is returned.",
+   "evidence": "src/lib/auth.ts:93-111,135-138; src/app/api/auth/login/route.ts:52-59; src/app/api/auth/sso/route.ts:20",
+   "weight": 2,
+   "id": "F8"
+  },
+  {
+   "fact": "Share-token rules: parseShareToken only accepts tokens with type === SHARE_TOKEN_TYPE, which blocks replay of other tokens signed with the same secret. A share-only request (no user) also needs the x-umami-share-context header. Share tokens are minted in src/app/api/share/[slug]/route.ts, and the headers are sent by src/components/hooks/useApi.ts.",
+   "evidence": "src/lib/auth.ts:122-133,167-182; src/app/api/share/[slug]/route.ts:178; src/components/hooks/useApi.ts:24",
+   "weight": 2,
+   "id": "F9"
+  },
+  {
+   "fact": "API-key path: API keys are only honored when isApiKeyEnabled() (not CLOUD_MODE) and isApiKey(token). They are refused on API_KEY_BLOCKED_PATHS (/api/me/password, /api/me/api-keys, /api/2fa, /api/auth, /api/users, /api/admin). lastUsedAt is updated fire-and-forget only after API_KEY_LAST_USED_INTERVAL.",
+   "evidence": "src/lib/auth.ts:32-76; src/lib/api-key.ts:11-18,40-42",
+   "weight": 2,
+   "id": "F10"
+  },
+  {
+   "fact": "The object returned by checkAuth ({token, authKey, shareToken, user, authType, apiKey}) must match the Auth interface in src/lib/types.ts. Downstream code reads fields such as auth.authKey (logout deletes the Redis key), auth.user.isAdmin/role and shareToken in the permission functions. Renaming or removing fields breaks these consumers.",
+   "evidence": "src/lib/auth.ts:140-146; src/lib/types.ts:15-29; src/app/api/auth/logout/route.ts:12-13",
+   "weight": 2,
+   "id": "F11"
+  },
+  {
+   "fact": "saveAuth stores session data under an 'auth:<key>' Redis key only when redis.enabled, and sets a TTL only when expire is non-zero. SSO passes 86400, but login calls it with no expiry. It always returns a secure JWT containing only { authKey }, which checkAuth resolves through Redis.",
+   "evidence": "src/lib/auth.ts:149-161; src/app/api/auth/login/route.ts:57; src/app/api/auth/sso/route.ts:20",
+   "weight": 1,
+   "id": "F12"
+  }
+ ],
+ "common_errors": [
+  "Claiming that React UI components or client hooks import src/lib/auth.ts directly (it is server-only; the client only sends share headers via useApi.ts).",
+  "Claiming that no unit test exists for auth.ts (src/lib/auth.test.ts exists) or that src/lib/request.test.ts exercises checkAuth (it only mocks load and queries).",
+  "Treating tests that vi.mock('@/lib/auth') (permissions tests, login/2fa route tests, mcp/auth.test.ts) as if they verify auth.ts behavior.",
+  "Saying the 2FA verify route uses checkAuth; it uses getBearerToken plus parseSecureToken directly and calls parseRequest with skipAuth: true.",
+  "Saying the tracker /api/send endpoint authenticates via checkAuth, or that API keys work in CLOUD_MODE.",
+  "Listing src/permissions/report.ts, share.ts or user.ts as direct importers of hasPermission (they do not import lib/auth).",
+  "Claiming that the redirected/legacy token without a pwd fingerprint is rejected (legacy tokens are allowed).",
+  "Confusing src/lib/auth.ts with src/lib/mcp/auth.ts or with the /api/auth/* route handlers."
+ ]
+}

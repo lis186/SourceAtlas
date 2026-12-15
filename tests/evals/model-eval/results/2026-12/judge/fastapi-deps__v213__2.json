@@ -1,0 +1,34 @@
+{
+ "facts": {
+  "F1": 0.5,
+  "F2": 1,
+  "F3": 0.5,
+  "F4": 1,
+  "F5": 0,
+  "F6": 0.5,
+  "F7": 0,
+  "F8": 0,
+  "F9": 0,
+  "F10": 0.5,
+  "F11": 0.5,
+  "F12": 1
+ },
+ "errors": [
+  {
+   "claim": "The <3.0.0 cap is in the 'dev group' (pyproject.toml:154).",
+   "why": "The cap is in the `github-actions` dependency group, not a dev/tests group. It is a CI-scripts group, so calling it the dev pin misdescribes what it constrains."
+  },
+  {
+   "claim": "Imports inside functions in routing.py and applications.py are counted as real pydantic usage.",
+   "why": "The indented `from pydantic import BaseModel` lines in routing.py and applications.py are inside Doc()/docstring examples, not runtime imports. Counting them inflates the usage numbers."
+  },
+  {
+   "claim": "fastapi/exceptions.py:248 is a pydantic v1 probe.",
+   "why": "Line 248 is only the docstring of the `PydanticV1NotSupportedError` class definition. It does not probe for v1; the probes are in shared.py, utils.py and encoders.py."
+  }
+ ],
+ "extra_value": "It counts pydantic-importing files across fastapi/, docs_src/ and tests/, and notes that the docs_src/pydantic_v1_in_v2 tutorials are excluded from coverage. That is a little extra context, but it doesn't explain the upgrade surface.",
+ "usefulness": 5,
+ "coverage": 0.463,
+ "judge_cost": 0.34241299999999997
+}

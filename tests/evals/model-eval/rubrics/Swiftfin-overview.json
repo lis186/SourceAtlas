@@ -1,0 +1,88 @@
+{
+ "facts": [
+  {
+   "id": "F1",
+   "fact": "Swiftfin is a native Swift client app for the Jellyfin media server. It targets iOS/iPadOS (deployment target 18.6) and tvOS (deployment target 26.1).",
+   "evidence": "README.md:22; Swiftfin.xcodeproj/project.pbxproj:1028; Swiftfin.xcodeproj/project.pbxproj:936",
+   "weight": 3
+  },
+  {
+   "id": "F2",
+   "fact": "The code is split into three source roots. `Shared/` holds most of the code (ViewModels, Services, Coordinators, SwiftfinStore, Objects, Components, Views) and is used by both apps. `Swiftfin/` holds the iOS-only code and `Swiftfin tvOS/` the tvOS-only code; both are thin and platform-specific. There are two app targets and two CI build schemes, `Swiftfin` and `Swiftfin tvOS`.",
+   "evidence": ".github/workflows/ci.yml:20-22; Swiftfin.xcodeproj/project.pbxproj:511; Swiftfin.xcodeproj/project.pbxproj:593",
+   "weight": 3
+  },
+  {
+   "id": "F3",
+   "fact": "The tech stack is SwiftUI managed through an Xcode project with Swift Package Manager dependencies, not CocoaPods or Carthage. Key packages include jellyfin-sdk-swift (JellyfinAPI), CoreStore, Defaults, Factory, Nuke, Pulse/PulseLogHandler, KeychainSwift, SwiftVLC, MPVUI and LePips' StatefulMacro.",
+   "evidence": "Swiftfin.xcodeproj/project.pbxproj:1418; Swiftfin.xcodeproj/project.pbxproj:1290; Swiftfin.xcodeproj/project.pbxproj:1386; Swiftfin.xcodeproj/project.pbxproj:1306; Swiftfin.xcodeproj/project.pbxproj:1266",
+   "weight": 3
+  },
+  {
+   "id": "F4",
+   "fact": "App startup works like this: the `@main` SwiftfinApp calls `configure()`, which bootstraps swift-log with a Pulse `PersistentLogHandler`, sets CoreStore's data stack, and configures the Nuke image cache (200 MB cost limit, 5-minute TTL). It then shows `RootView`, whose `RootCoordinator` runs `SwiftfinStore.setupDataStack()` and moves from initial to ready (or error), then renders `UserSessionRootView`.",
+   "evidence": "Swiftfin/App/SwiftfinApp.swift:13-32; Shared/App/SwiftfinApp+configure.swift:18-50; Shared/Coordinators/Root/RootCoordinator.swift:62-73; Shared/Coordinators/Root/RootView.swift:19-30",
+   "weight": 2
+  },
+  {
+   "id": "F5",
+   "fact": "The UI uses MVVM with a state-machine pattern. ViewModels subclass a `@MainActor` `ViewModel: ObservableObject` base class, which injects the current `UserSession` and exposes an authenticated `JellyfinClient`. Many of them, such as `BaseFetchViewModel`, use the `@Stateful` macro with nested `Action`/`State` enums and `@Function`-annotated handlers.",
+   "evidence": "Shared/ViewModels/ViewModel.swift:16-65; Shared/ViewModels/BaseFetchViewModel.swift:12-41",
+   "weight": 3
+  },
+  {
+   "id": "F6",
+   "fact": "Dependency injection uses the Factory library (FactoryKit) through `extension Container` registrations, such as the singleton `userSessionManager` and the cached `currentUserSession`, consumed with `@Injected(\\.…)`.",
+   "evidence": "Shared/Services/UserSession/UserSessionManager.swift:17-28; Shared/ViewModels/ViewModel.swift:22-23",
+   "weight": 2
+  },
+  {
+   "id": "F7",
+   "fact": "Navigation is a custom coordinator/router system, not a third-party coordinator library. `NavigationCoordinator` keeps a path of `NavigationRoute`s plus a presented sheet and full-screen cover. Each route has a transition style (push, sheet or fullscreen). On tvOS, pushes are turned into sheet or full-screen presentations. Views navigate through a `@Router` property wrapper, and routes are defined in `NavigationRoute+*.swift` extensions.",
+   "evidence": "Shared/Coordinators/Navigation/NavigationCoordinator.swift:12-71; Shared/Coordinators/Navigation/NavigationRoute/NavigationRoute.swift:12-20; Shared/Coordinators/Navigation/Router.swift:34",
+   "weight": 2
+  },
+  {
+   "id": "F8",
+   "fact": "Persistence is layered. CoreStore/SQLite (`Swiftfin.sqlite`) uses versioned schemas V1→V2→V3 with manual migration code. Settings use the Defaults library with an app suite and per-user suites (keyed by signed-in user ID). Access tokens and PINs are stored in the Keychain under `<userID>-accessToken` / `<userID>-pin`.",
+   "evidence": "Shared/SwiftfinStore/SwiftfinStore.swift:54-80; Shared/Services/SwiftfinDefaults.swift:23-43; Shared/SwiftfinStore/SwiftinStore+UserState.swift:30-40",
+   "weight": 2
+  },
+  {
+   "id": "F9",
+   "fact": "`UserSessionManager` owns the signed-in state (initial/signedOut/signedIn) and the current `UserSession`. A `UserSession` pairs server and user state with a lazily built `JellyfinClient` and runs its session services (`ServerConnectionManager`, `ServerSocketManager`) through willStart/didStart/willStop lifecycle hooks.",
+   "evidence": "Shared/Services/UserSession/UserSessionManager.swift:30-54; Shared/Services/UserSession/UserSession.swift:13-65",
+   "weight": 2
+  },
+  {
+   "id": "F10",
+   "fact": "Playback supports several player backends through the `VideoPlayerType` enum: native (AVPlayer), VLC, and MPV, with MPV only offered when an experimental setting is on. Each type supplies its own direct-play, transcoding and subtitle device profiles sent to Jellyfin. A central `MediaPlayerManager` uses per-backend `MediaPlayerProxy` implementations.",
+   "evidence": "Shared/Objects/VideoPlayerType/VideoPlayerType.swift:12-64; Shared/Objects/MediaPlayerManager/MediaPlayerProxy/MediaPlayerProxy+VLC.swift:1",
+   "weight": 2
+  },
+  {
+   "id": "F11",
+   "fact": "Localization convention: user-facing strings go through a generated `L10n` enum in `Shared/Strings/Strings.swift`. It is produced by `Scripts/Translations/GenerateStrings.swift` in a build phase, with translations managed via Weblate. Custom SwiftLint rules warn on hard-coded display strings and nested `L10n`, and SwiftFormat runs as a build phase (config in `.swiftformat`).",
+   "evidence": "Shared/Strings/Strings.swift:2-6; .swiftlint.yml:7-18; Swiftfin.xcodeproj/project.pbxproj:756; Swiftfin.xcodeproj/project.pbxproj:796",
+   "weight": 2
+  },
+  {
+   "id": "F12",
+   "fact": "Risk: automated testing is minimal. The only test target belongs to the local `SwiftfinMacros` package (DefaultDecodable/OptionSet macros); the app targets have no unit tests, and CI only builds the two schemes. Other risks include `fatalError` in the abstract `BaseFetchViewModel.getValue()`, branch-pinned dependencies (CollectionHStack/CollectionVGrid), and hand-written SQLite migrations.",
+   "evidence": "SwiftfinMacros/Package.swift:28-36; .github/workflows/ci.yml:55-60; Shared/ViewModels/BaseFetchViewModel.swift:43-44; Swiftfin.xcodeproj/project.pbxproj:1277",
+   "weight": 1
+  }
+ ],
+ "common_errors": [
+  "Claiming the project uses UIKit/storyboards as its primary UI framework (it is SwiftUI; UIKit is used only for appearance tweaks and bridging)",
+  "Claiming dependencies are managed with CocoaPods or Carthage (they are Swift Package Manager packages in the Xcode project)",
+  "Claiming navigation uses the Stinsen coordinator library (the current code uses a custom NavigationCoordinator/NavigationRoute/Router system)",
+  "Saying the app supports macOS or watchOS as shipping targets (only iOS/iPadOS and tvOS app targets exist; macOS appears only as a platform of the macros package)",
+  "Saying there is a comprehensive unit/UI test suite for the app",
+  "Claiming VLC is the only player, or that MPV is always available (native AVPlayer and VLC are the defaults; MPV is behind an experimental flag)",
+  "Claiming access tokens are stored in UserDefaults or CoreData (they are stored in the Keychain)",
+  "Describing the Jellyfin API layer as hand-written networking code rather than the jellyfin-sdk-swift (JellyfinAPI) package",
+  "Stating the iOS minimum is iOS 15/16 or the tvOS minimum is tvOS 17 (the project sets 18.6 and 26.1)",
+  "Claiming the L10n strings file is generated by SwiftGen (it is generated by Scripts/Translations/GenerateStrings.swift)"
+ ]
+}

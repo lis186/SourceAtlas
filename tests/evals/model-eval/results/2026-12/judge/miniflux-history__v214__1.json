@@ -1,0 +1,26 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 1,
+  "F4": 1,
+  "F5": 0.5,
+  "F6": 0.5,
+  "F7": 1,
+  "F8": 1,
+  "F9": 0.5,
+  "F10": 1,
+  "F11": 0.5,
+  "F12": 0.5
+ },
+ "errors": [
+  {
+   "claim": "Release dates 2.3.0 (05-15) and 2.3.3 (07-24)",
+   "why": "The tagged commits are dated 2026-05-12/13 for 2.3.0 and 2026-07-22 for 2.3.3."
+  }
+ ],
+ "extra_value": "The answer finds a hidden integration cluster that spans six files and layers (model, storage, form, handler, template, dispatcher). It also maps the timeline of security fixes (SSRF, SQL injection, POST-only logout), lists the releases, and flags missing tests for googlereader/handler.go, migrations.go and the query builder. All of this is useful and specific.",
+ "usefulness": 8,
+ "coverage": 0.821,
+ "judge_cost": 0.3353424
+}

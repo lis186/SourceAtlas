@@ -1,0 +1,26 @@
+{
+ "facts": {
+  "F1": 0.5,
+  "F2": 0.5,
+  "F3": 0.5,
+  "F4": 0.5,
+  "F5": 0,
+  "F6": 0.5,
+  "F7": 0,
+  "F8": 0,
+  "F9": 0.5,
+  "F10": 0,
+  "F11": 0.5,
+  "F12": 0.5
+ },
+ "errors": [
+  {
+   "claim": "The `>=2.9.0,<3.0.0` constraint at pyproject.toml:154 is a 'dev pin'",
+   "why": "Line 154 belongs to the `github-actions` dependency group, not a general dev group. The line number and the constraint are correct, so this is a minor mislabel."
+  }
+ ],
+ "extra_value": "It notes that pytest's `filterwarnings = \"error\"` (pyproject.toml:230) means any new pydantic deprecation warning will fail the test suite, which matters for an upgrade and is correct.",
+ "usefulness": 4,
+ "coverage": 0.333,
+ "judge_cost": 0.2978208
+}

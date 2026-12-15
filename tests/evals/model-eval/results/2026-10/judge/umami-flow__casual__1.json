@@ -1,0 +1,21 @@
+{
+ "facts": {
+  "F1": 0,
+  "F2": 0.5,
+  "F3": 0.5,
+  "F4": 0.5,
+  "F5": 0.5,
+  "F6": 0.5,
+  "F7": 0.5,
+  "F8": 1,
+  "F9": 0,
+  "F10": 1,
+  "F11": 1,
+  "F12": 0.5
+ },
+ "errors": [],
+ "extra_value": "Describes how checkAuth validates later requests, which goes beyond the rubric: API-key auth comes first, partial tokens are rejected, there are separate userId and Redis authKey paths, legacy tokens without pwd are still accepted, share tokens need the share-context header, and /api/auth/verify revalidates the token. The answer gives no file:line citations, even though the request asked for them.",
+ "usefulness": 6,
+ "coverage": 0.55,
+ "judge_cost": 2.994575
+}

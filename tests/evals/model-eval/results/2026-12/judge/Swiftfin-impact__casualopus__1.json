@@ -1,0 +1,26 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 0.5,
+  "F4": 1,
+  "F5": 1,
+  "F6": 0.5,
+  "F7": 0.5,
+  "F8": 0,
+  "F9": 0.5,
+  "F10": 0.5,
+  "F11": 0.5,
+  "F12": 1
+ },
+ "errors": [
+  {
+   "claim": "serverConnectionManager has exactly 1 use, at ServerConnectionViewModel.swift:157",
+   "why": "UserSessionManager.scheduleServerConnectionResolution (UserSessionManager.swift:141) also calls currentSession?.serverConnectionManager, so there are at least 2 uses."
+  }
+ ],
+ "extra_value": "The answer breaks impact down by member, with use counts. It shows that `client` and `serverSocketManager` are not @MainActor while the other members are, notes that switching sessions compares server and user ids rather than object identity (lines 154 and 312), points out that a struct conversion would not compile because of the weak vars, and names the specific @Injected consumers (UserProfileRow, ServerUsersRow, DefaultContentGroupProvider, and others). All of these checked out against the code.",
+ "usefulness": 7,
+ "coverage": 0.69,
+ "judge_cost": 0.3297092
+}

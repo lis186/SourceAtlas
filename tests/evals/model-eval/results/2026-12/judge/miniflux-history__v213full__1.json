@@ -1,0 +1,34 @@
+{
+ "facts": {
+  "F1": 0.5,
+  "F2": 1,
+  "F3": 0.5,
+  "F4": 1,
+  "F5": 1,
+  "F6": 1,
+  "F7": 0.5,
+  "F8": 0.5,
+  "F9": 1,
+  "F10": 1,
+  "F11": 0.5,
+  "F12": 0
+ },
+ "errors": [
+  {
+   "claim": "Analysis window 2025-12-15 → 2026-09-16 counted as the last 12 months (432 commits, 41 authors)",
+   "why": "The window was measured back from today's calendar date (2026-12-15), not from the newest commit (committed 2026-09-21). That cuts the window to about 9 months of activity and drops about 80 commits (512 in the proper window)."
+  },
+  {
+   "claim": "All ~40 locale JSON files change together at 100%",
+   "why": "internal/locale/translations contains only 23 files, not about 40."
+  },
+  {
+   "claim": "Contributor counts reported unmerged (Frédéric Guillot 166, Fred 26, separately; jvoisin 97 and Julien Voisin 5 separately)",
+   "why": "These are the same people. The maintainer's share is understated (it should be about 192 in this window and about 210 in the correct one), and the answer leaves the duplicate identities unresolved even though it suspected them."
+  }
+ ],
+ "extra_value": "It adds a LOC×churn risk score (verified LOC values: handler.go 1312, migrations.go 1582, sanitizer.go 641, options.go 1044, entry.go 707; handler.go has 6 authors) and coupling percentages, and gives concrete refactor suggestions (split the googlereader handler, use reusable CI workflows, add a check that config options are documented).",
+ "usefulness": 6,
+ "coverage": 0.75,
+ "judge_cost": 0.3692504
+}

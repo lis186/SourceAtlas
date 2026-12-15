@@ -1,0 +1,20 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 1,
+  "F4": 1,
+  "F5": 1,
+  "F6": 1,
+  "F7": 1,
+  "F8": 1,
+  "F9": 1,
+  "F10": 1,
+  "F11": 0.5
+ },
+ "errors": [],
+ "extra_value": "Beyond the rubric, the answer correctly finds the page-level DISABLE_LOGIN/CLOUD_MODE gate that leaves the API ungated, the 503 when 2FA is enabled but not configured, the 2FA lockout (5 attempts, 15 minutes), the missing password rate limit and middleware, sessions with no expiry compared with SSO's 86400s TTL, setReturnUrl being dead code, and twoFactorRequired being selected but never enforced at login; all of these check out against the code.",
+ "usefulness": 9,
+ "coverage": 0.98,
+ "judge_cost": 0.335042
+}

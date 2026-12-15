@@ -1,0 +1,21 @@
+{
+ "facts": {
+  "F1": 0,
+  "F2": 0.5,
+  "F3": 0.5,
+  "F4": 0.5,
+  "F5": 0.5,
+  "F6": 1,
+  "F7": 0.5,
+  "F8": 0.5,
+  "F9": 0,
+  "F10": 0.5,
+  "F11": 0.5,
+  "F12": 0.5
+ },
+ "errors": [],
+ "extra_value": "It notes that the session is rehydrated later through useLoginQuery POST /auth/verify, points out that unknown users can't be enumerated and that the login route has no rate limiting, and is open about which files it did not read.",
+ "usefulness": 5,
+ "coverage": 0.483,
+ "judge_cost": 0.2020564
+}

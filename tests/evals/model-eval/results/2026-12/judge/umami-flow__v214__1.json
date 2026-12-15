@@ -1,0 +1,30 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 0.5,
+  "F3": 0.5,
+  "F4": 0.5,
+  "F5": 1,
+  "F6": 1,
+  "F7": 1,
+  "F8": 1,
+  "F9": 0.5,
+  "F10": 1,
+  "F11": 1,
+  "F12": 0.5
+ },
+ "errors": [
+  {
+   "claim": "With Redis, the auth:<key> record 'has no expiry', so Redis-backed session tokens never expire.",
+   "why": "saveAuth calls redis.client.set(authKey, data). UmamiRedisClient.set falls back to DEFAULT_TTL = 3600 when no time is given (src/lib/redis.ts:7,46-51), so Redis sessions expire after 1 hour."
+  },
+  {
+   "claim": "saveAuth is at src/lib/auth.ts:136, checkAuth at :62, the partial-token rejection at auth.ts:70-76, and the pwd checks at :88-90 and :100-104.",
+   "why": "The actual locations are saveAuth at :149, checkAuth at :71, the partial-token rejection at :83-86, and the pwd checks at :98 and :108. The citations are stale or wrong."
+  }
+ ],
+ "extra_value": "Beyond the rubric, the answer covers the useLoginQuery/auth/verify redirect for users already logged in, details of the 2FA verify route (atomic consumption of backup codes, serializable retry in recordFailedAttempt, 5 failures leading to a 15-minute lockout, 404 in cloud mode, 400 with lockedUntil), the App.tsx redirect for unauthenticated users, and useful findings: setReturnUrl is never called, the password step has no throttling, and username timing could leak.",
+ "usefulness": 8,
+ "coverage": 0.783,
+ "judge_cost": 0.38673160000000006
+}

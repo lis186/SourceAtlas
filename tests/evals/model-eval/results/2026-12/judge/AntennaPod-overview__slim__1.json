@@ -1,0 +1,30 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 0.5,
+  "F4": 0,
+  "F5": 0,
+  "F6": 0.5,
+  "F7": 0.5,
+  "F8": 0,
+  "F9": 0,
+  "F10": 1,
+  "F11": 0.5,
+  "F12": 1
+ },
+ "errors": [
+  {
+   "claim": "PlaybackService runs on Media3 (USE_MEDIA3_PLAYBACK_SERVICE=true)",
+   "why": "The active service is the separate Media3PlaybackService. When that flag is true, the legacy PlaybackService throws IllegalStateException in onCreate and is disabled in the manifest. The answer mixes up the two services."
+  },
+  {
+   "claim": "Play and F-Droid flavors",
+   "why": "The product flavors are 'free' and 'play' (dimension 'market'). F-Droid is a distribution channel, not a flavor name."
+  }
+ ],
+ "extra_value": "It gives verified library versions (Media3 1.10, OkHttp 4.12, Glide 4.16, EventBus 3.3.1), notes that ktlint applies only to app-wearos, lists the CI and copilot workflow files, notes the AGENTS.md rules, and gives rough counts of EventBus/RxJava usage (84/79 files, which checked out).",
+ "usefulness": 5,
+ "coverage": 0.5,
+ "judge_cost": 0.3092214
+}

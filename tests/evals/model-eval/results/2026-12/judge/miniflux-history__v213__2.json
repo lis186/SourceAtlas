@@ -1,0 +1,38 @@
+{
+ "facts": {
+  "F1": 0,
+  "F2": 0.5,
+  "F3": 0.5,
+  "F4": 0.5,
+  "F5": 0.5,
+  "F6": 0,
+  "F7": 0.5,
+  "F8": 0.5,
+  "F9": 0,
+  "F10": 0.5,
+  "F11": 0,
+  "F12": 0
+ },
+ "errors": [
+  {
+   "claim": "The last commit is dated 2026-09-16",
+   "why": "The newest commit is dated 2026-09-21 (git log -1)."
+  },
+  {
+   "claim": "Period 2025-12-15 → 2026-09-16, 432 commits",
+   "why": "The window counts back from today's calendar date, not from the newest commit, so it covers only about 9 months of real history and leaves out roughly 80 commits (the rubric window has 512)."
+  },
+  {
+   "claim": "Frédéric Guillot is the main contributor in every area",
+   "why": "jvoisin leads internal/reader: 44 commits vs Guillot's 34, even in the answer's own window."
+  },
+  {
+   "claim": "internal/api is better spread, with outside contributors",
+   "why": "Guillot made 25 of about 34+ commits in internal/api. It is one of the most single-owner areas."
+  }
+ ],
+ "extra_value": "It weights hotspots by LOC × changes, and its concrete suggestions (a check that every config option appears in miniflux.1, sharing the feed-adapter mapping logic) are reasonable and actionable.",
+ "usefulness": 5,
+ "coverage": 0.339,
+ "judge_cost": 0.3131856
+}

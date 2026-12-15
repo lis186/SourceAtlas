@@ -1,0 +1,21 @@
+{
+ "facts": {
+  "F1": 0,
+  "F2": 0.5,
+  "F3": 0.5,
+  "F4": 0.5,
+  "F5": 1,
+  "F6": 1,
+  "F7": 1,
+  "F8": 1,
+  "F9": 0.5,
+  "F10": 1,
+  "F11": 0.5,
+  "F12": 1
+ },
+ "errors": [],
+ "extra_value": "The answer goes past the rubric in a few useful ways: it explains how checkAuth handles later requests (API-key branch, share-token fallback gated on the share-context header and share type, and acceptance of legacy tokens without pwd); it notes that backup codes are consumed atomically with updateMany; and it points out operational risks such as DATABASE_URL being used as the secret fallback and stateless tokens not being revocable. One caveat: 'session tokens don't expire on their own' leaves out that Redis-backed sessions get a default 3600s TTL.",
+ "usefulness": 7,
+ "coverage": 0.717,
+ "judge_cost": 0.31657499999999994
+}

@@ -1,0 +1,21 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 0.5,
+  "F4": 1,
+  "F5": 1,
+  "F6": 1,
+  "F7": 1,
+  "F8": 0.5,
+  "F9": 0.5,
+  "F10": 1,
+  "F11": 0.5,
+  "F12": 0.5
+ },
+ "errors": [],
+ "extra_value": "The answer adds several useful points that I confirmed in the code: the persisted UserSessionState is the Defaults key at SwiftfinDefaults.swift:83, with a warning not to change its rawValue without a migration; deep-link user switching compares server and user ids; static `Container.shared.currentUserSession()` lookups silently degrade while view-model lookups throw; and it counts the access routes (6 @Injected sites, 27 library files).",
+ "usefulness": 8,
+ "coverage": 0.828,
+ "judge_cost": 3.0031726
+}

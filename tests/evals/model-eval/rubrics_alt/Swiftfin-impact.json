@@ -1,0 +1,86 @@
+{
+ "facts": [
+  {
+   "id": "F1",
+   "fact": "UserSession is a small final class in Shared/Services/UserSession/UserSession.swift. It holds immutable `server: ServerState` and `user: UserState`, a lazily built authenticated `client: JellyfinClient` (made from server.effectiveServerURL plus user.accessToken), lazy `serverConnectionManager` and `serverSocketManager`, and the lifecycle methods willStart/didStart/willStop.",
+   "evidence": "Shared/Services/UserSession/UserSession.swift:13-65",
+   "weight": 3
+  },
+  {
+   "id": "F2",
+   "fact": "UserSessionManager is the only place that creates and swaps sessions. resolveStoredSession() builds a UserSession(server:user:) by looking up Defaults[.lastSignedInUserID] in StoredValues users and servers. updateCurrentSession calls previousSession.willStop(), then await newSession.willStart(), sets currentSession, resets the Factory cache, and then calls didStart(). Changing the init signature or the lifecycle ordering breaks this.",
+   "evidence": "Shared/Services/UserSession/UserSessionManager.swift:303-342",
+   "weight": 3
+  },
+  {
+   "id": "F3",
+   "fact": "The session is exposed through FactoryKit DI as `Container.currentUserSession` (a `.cached` Factory<UserSession?> reading userSessionManager.currentSession). It is reset whenever the session changes. About 27 call sites use it, including @Injected properties and direct Container.shared.currentUserSession() calls.",
+   "evidence": "Shared/Services/UserSession/UserSessionManager.swift:24-27",
+   "weight": 2
+  },
+  {
+   "id": "F4",
+   "fact": "The ViewModel base class injects `userSession: UserSession?` and provides requireUserSession() (which throws UserSessionError.missingCurrentSession) plus authenticatedClient, authenticatedServer, authenticatedUser and send(). So every ViewModel subclass depends on the session's client/server/user properties.",
+   "evidence": "Shared/ViewModels/ViewModel.swift:21-68",
+   "weight": 3
+  },
+  {
+   "id": "F5",
+   "fact": "The most heavily used members are `client` (about 44 `userSession.client.send(...)` calls, plus client.url and client.socket) and `user.id` (about 30 uses as the userID for API requests). Renaming or retyping either one ripples across dozens of files, including the PagingLibrary implementations, BaseItemDto extensions and admin views.",
+   "evidence": "Shared/Objects/Libraries/ItemLibrary.swift:114-117",
+   "weight": 3
+  },
+  {
+   "id": "F6",
+   "fact": "ServerConnectionManager and ServerSocketManager conform to the @MainActor UserSessionService protocol (willStart/didStart/willStop all take a UserSession). Each keeps a weak reference to the session. The connection manager reads server.activeServerConnection, server.isAutoSwitchEnabled and user.accessToken. The socket manager opens its websocket through userSession.client.socket(...). The session's private `services` array registers both, starts them in order and stops them in reverse.",
+   "evidence": "Shared/Services/ServerConnectionManager.swift:251-266",
+   "weight": 2
+  },
+  {
+   "id": "F7",
+   "fact": "Paging libraries receive the session through `LibraryPageState.userSession: UserSession`, which is non-optional. Every PagingLibrary.retrievePage implementation (ItemLibrary, EpisodeLibrary, LatestInLibrary, ResumeItemsLibrary and others) uses pageState.userSession.client and .user.id.",
+   "evidence": "Shared/Objects/PagingLibrary/PagingLibrary.swift:12-16",
+   "weight": 2
+  },
+  {
+   "id": "F8",
+   "fact": "Playback and socket commands depend on the session. MediaPlayerItem+Build uses currentUserSession for getFullItem, playbackInfo.userID and client.url to build stream and transcoding URLs. MediaPlayerManager's bitrate test uses the session's client. UserSessionManager+SocketCommands passes currentSession into playItem and playTrailers. A session change also resets mediaPlayerManager when server.id or user.id differs.",
+   "evidence": "Shared/Objects/MediaPlayerManager/MediaPlayerItem/MediaPlayerItem+Build.swift:39-92",
+   "weight": 2
+  },
+  {
+   "id": "F9",
+   "fact": "Per-user persisted settings depend on the session's user. StoredValues.CurrentUserKey reads Container.shared.currentUserSession()?.user.id as the ownerID and falls back to the default value when there is no session. Changing how the user identity is exposed therefore affects where user settings are stored.",
+   "evidence": "Shared/SwiftfinStore/StoredValue/StoredValues+User.swift:24-40",
+   "weight": 2
+  },
+  {
+   "id": "F10",
+   "fact": "The client is a `lazy var` built once from server.effectiveServerURL, which is activeServerConnection?.url ?? currentURL. Server-connection switches are handled through the didChangeServerConnection notification: ViewModel re-resolves its injected session and ServerSocketManager reconnects. Changing when the client is built or cached could leave stale URLs or tokens.",
+   "evidence": "Shared/SwiftfinStore/SwiftfinStore+ServerState.swift:85-86",
+   "weight": 1
+  },
+  {
+   "id": "F11",
+   "fact": "The UI depends on the session indirectly. UserSessionRootView switches on UserSessionManager.state (initial, signedOut, signedIn) and keys MainTabView with `.id(currentSession?.user.id)`. MainTabView and settings or profile views read userSession.server and userSession.user.",
+   "evidence": "Shared/Coordinators/Root/UserSessionRootView.swift:23-34",
+   "weight": 1
+  },
+  {
+   "id": "F12",
+   "fact": "The surrounding types live alongside the class in Shared/Services/UserSession/: UserSessionError (invalidStoredSession, missingCurrentSession), UserSessionState (signedOut and signedIn(userID:), persisted as a raw string) and the UserSessionService protocol. The class is shared by the iOS (Swiftfin) and tvOS targets.",
+   "evidence": "Shared/Services/UserSession/UserSessionError.swift:9-13",
+   "weight": 1
+  }
+ ],
+ "common_errors": [
+  "Claiming UserSession is a struct or an ObservableObject with @Published properties. It is a plain final class; UserSessionManager is the ObservableObject.",
+  "Confusing UserSession with UserSessionManager or UserSessionState and attributing signIn/signOut or state-enum logic to UserSession itself.",
+  "Claiming UserSession is persisted to disk or the keychain. Only the signed-in user ID (UserSessionState) is stored in Defaults, and sessions are rebuilt from StoredValues users and servers.",
+  "Claiming UserSession is a Core Data or SwiftData entity, or that the client is rebuilt on every access. It is a lazy var created once per session instance.",
+  "Saying MediaPlayerManager is a UserSessionService. It is not; there is only a TODO comment suggesting it might become one.",
+  "Stating that only a handful of files use UserSession, rather than roughly 55 files across view models, libraries, extensions, services and views.",
+  "Claiming services are stopped in the same order they start. willStop iterates services in reverse.",
+  "Asserting that the session holds strong references from the services. ServerConnectionManager and ServerSocketManager hold weak references."
+ ]
+}

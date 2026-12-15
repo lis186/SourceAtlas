@@ -1,0 +1,7 @@
+/repos/
+/wt/
+/runs/
+/judge*/
+*.raw
+__pycache__/
+/smoke/

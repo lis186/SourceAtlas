@@ -1,0 +1,30 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 1,
+  "F4": 0.5,
+  "F5": 0,
+  "F6": 0.5,
+  "F7": 0,
+  "F8": 0,
+  "F9": 0.5,
+  "F10": 1,
+  "F11": 0,
+  "F12": 0.5
+ },
+ "errors": [
+  {
+   "claim": "PlaybackService is the runtime hub, and PlaybackController binds PlaybackService (PlaybackService.java:126)",
+   "why": "Media3PlaybackService is the active service. The legacy PlaybackService throws in onCreate when USE_MEDIA3_PLAYBACK_SERVICE is true, which common.gradle sets. PlaybackService.java:126 is only the class declaration, not evidence of binding."
+  },
+  {
+   "claim": "playback/service role: 'PlaybackService (MediaBrowserService), Media3 service, PlaybackController', with PlaybackService presented as primary",
+   "why": "This gets the migration state backwards: the legacy MediaBrowserServiceCompat service is disabled and Media3 is the live path."
+  }
+ ],
+ "extra_value": "Checked and correct: the exact library versions (media3 1.10.0, OkHttp 4.12.0, RxJava 3.1.5, EventBus 3.3.1, Glide 4.16.0), the stale-dependency risks (car-app 1.4.0-rc02, commons-io 2.5, jsoup 1.15.1, kotlin-bom 1.9.24 next to Kotlin 2.3.20), the file sizes (PodDBAdapter 1617 lines, MainActivity 873) and the AI-tooling/CI notes.",
+ "usefulness": 6,
+ "coverage": 0.534,
+ "judge_cost": 0.2732658
+}

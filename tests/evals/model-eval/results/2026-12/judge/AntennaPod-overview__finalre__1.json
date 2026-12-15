@@ -1,0 +1,34 @@
+{
+ "facts": {
+  "F1": 0.5,
+  "F2": 0.5,
+  "F3": 1,
+  "F4": 0.5,
+  "F5": 0,
+  "F6": 1,
+  "F7": 0.5,
+  "F8": 0.5,
+  "F9": 0.5,
+  "F10": 1,
+  "F11": 0.5,
+  "F12": 0.5
+ },
+ "errors": [
+  {
+   "claim": "Playback key flow: PlaybackServiceStarter starts PlaybackService, which registers on EventBus (PlaybackService.java:260), emits SERVICE_STARTED (:270), and plays through Media3.",
+   "why": "This presents the legacy PlaybackService as the active path. PlaybackService.onCreate throws IllegalStateException when BuildConfig.USE_MEDIA3_PLAYBACK_SERVICE is true (PlaybackService.java:241-243), and common.gradle sets that flag to true. Media3PlaybackService is the active service. The cited line numbers are correct, but the flow is not."
+  },
+  {
+   "claim": "Kotlin (14 files) is used for newer code, mostly Compose and Wear.",
+   "why": "Kotlin is turned off for the shared modules (common.gradle:3, enableKotlin false). Kotlin and Compose appear only in :app-wearos, not in newer phone-app code."
+  },
+  {
+   "claim": "JDK 21 in CI (gradle/libs.versions.toml:2-3)",
+   "why": "Those lines define agp and kotlin, not the JDK. The Java 21 setting is in common.gradle."
+  }
+ ],
+ "extra_value": "Accurate counts and line numbers (631 Java / 14 Kotlin files; PodDBAdapter, DBReader and DBWriter at 1617, 842 and 1003 lines), the outdated dependency versions (jsoup 1.15.1, commons-io 2.5, guava 31, kotlin-bom 1.9.24), the MainActivity loadFragment navigation, and notes on CI and repository automation all go beyond the rubric.",
+ "usefulness": 7,
+ "coverage": 0.603,
+ "judge_cost": 0.3610098
+}

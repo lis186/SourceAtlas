@@ -1,0 +1,30 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 1,
+  "F4": 1,
+  "F5": 1,
+  "F6": 1,
+  "F7": 1,
+  "F8": 0.5,
+  "F9": 0.5,
+  "F10": 1,
+  "F11": 0.5,
+  "F12": 1
+ },
+ "errors": [
+  {
+   "claim": "Swiftfin/ and Swiftfin tvOS/ both consume this (userSession is referenced in 21 places there)",
+   "why": "No file under Swiftfin tvOS/ references userSession or UserSession. All 21 hits are in the iOS Swiftfin/ directory, and tvOS is affected only through Shared/."
+  },
+  {
+   "claim": "about 35 files in Shared/Objects/Libraries/ read pageState.userSession",
+   "why": "The directory has only 28 files, and 27 of them reference userSession, so 35 overstates it."
+  }
+ ],
+ "extra_value": "Lists many concrete call sites the rubric does not name: media player proxies (MPV/VLC), supplements, LogFile, the ItemContentGroupProvider paths, and the BaseItemDto+Permissions checks that silently return false. It also gives a practical grep-based checklist.",
+ "usefulness": 8,
+ "coverage": 0.897,
+ "judge_cost": 0.7543122000000001
+}

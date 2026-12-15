@@ -1,0 +1,86 @@
+{
+ "facts": [
+  {
+   "id": "F1",
+   "fact": "The Entry model is the `Entry` struct in internal/model/entry.go. Its fields have JSON tags, and `Date` is serialized as `published_at`. The same file defines the `NewEntry()` constructor, which initializes `Enclosures`, `Tags`, and a non-nil `Feed` with `Category` and `Icon`. It also defines the `ShouldMarkAsReadOnView` method, the `Entries` type, `EntriesStatusUpdateRequest`, `EntryUpdateRequest`, and `EntryUpdateRequest.Patch`.",
+   "evidence": "internal/model/entry.go:27",
+   "weight": 3
+  },
+  {
+   "id": "F2",
+   "fact": "The storage layer maps Entry fields to SQL by hand. `createEntry` lists the INSERT columns and scans back id, status, created_at, and changed_at. `updateEntry` has its own column list. `EntryQueryBuilder.fetchEntries` has a SELECT list and a positional `rows.Scan` that must stay in the same order. Adding, removing, or renaming a persisted field means changing all three places.",
+   "evidence": "internal/storage/entry.go:81; internal/storage/entry.go:169; internal/storage/entry_query_builder.go:375",
+   "weight": 3
+  },
+  {
+   "id": "F3",
+   "fact": "A new persisted Entry field needs a new database migration appended in internal/database/migrations.go, because the entries table was built up by ALTER TABLE migrations such as tags and language. Changing only the Go struct does not change the schema.",
+   "evidence": "internal/database/migrations.go:1556",
+   "weight": 3
+  },
+  {
+   "id": "F4",
+   "fact": "The public Go client in client/model.go has its own copy of the Entry struct with the same JSON tags. It is kept in sync by hand, not generated. Changing or renaming a JSON field breaks REST API consumers and needs a matching change in client/model.go.",
+   "evidence": "client/model.go:262",
+   "weight": 3
+  },
+  {
+   "id": "F5",
+   "fact": "The REST API returns Entry directly as JSON (for example `entriesResponse` in api/messages.go and the handlers in api/entry_handlers.go). The update endpoint uses `EntryUpdateRequest.Patch` and then recomputes ReadingTime. The import endpoint builds an entry with `model.NewEntry()` and derives Hash from the external ID or URL.",
+   "evidence": "internal/api/entry_handlers.go:341; internal/api/entry_handlers.go:393; internal/api/messages.go:16",
+   "weight": 2
+  },
+  {
+   "id": "F6",
+   "fact": "The feed parser adapters create entries with `model.NewEntry()`: RSS, Atom 0.3 and 1.0, JSON Feed, and RDF. The same constructor is used for every row in the query builder. Changing defaults in `NewEntry`, such as nil Feed or nil Tags, affects parsing and storage reads.",
+   "evidence": "internal/reader/rss/adapter.go:86; internal/reader/atom/atom_10_adapter.go:77; internal/reader/json/adapter.go:74; internal/reader/rdf/adapter.go:42; internal/storage/entry_query_builder.go:375",
+   "weight": 2
+  },
+  {
+   "id": "F7",
+   "fact": "The processing pipeline in internal/reader/processor reads and writes Entry fields. It uses Hash for deduplication through `IsNewEntry` and `GetReadTime`, sets ReadingTime (reading_time.go, youtube.go), and rewrites Content. Filter rules in internal/reader/filter/filter.go match on Title, URL, CommentsURL, Content, Author, Tags, and Date.",
+   "evidence": "internal/reader/processor/processor.go:95; internal/reader/filter/filter.go:179",
+   "weight": 2
+  },
+  {
+   "id": "F8",
+   "fact": "Hash plus FeedID is the deduplication key. `entryExists` and `getEntryIDByHash` depend on it, and the insert is guarded against entry_tombstones by feed_id and hash. Changing how Hash is computed or stored risks duplicate entries or archived entries coming back.",
+   "evidence": "internal/storage/entry.go:218; internal/storage/entry.go:81",
+   "weight": 2
+  },
+  {
+   "id": "F9",
+   "fact": "Other consumers map Entry fields into their own protocol formats: the Fever API, the Google Reader API, and the notification integrations (webhook, Slack, Discord, Telegram, ntfy, Pushover, Apprise, Matrix). The webhook integration builds its own `WebhookEntry` payload from Entry fields.",
+   "evidence": "internal/fever/handler.go:305; internal/googlereader/handler.go:699; internal/integration/webhook/webhook.go:68",
+   "weight": 2
+  },
+  {
+   "id": "F10",
+   "fact": "`ShouldMarkAsReadOnView` is called from about 9 UI entry handlers in internal/ui (entry_unread.go, entry_feed.go, entry_category.go, entry_starred.go, entry_tag.go, entry_search.go, and others). The HTML templates, such as template/templates/views/entry.html and common/item_meta.html, also read Entry fields.",
+   "evidence": "internal/ui/entry_unread.go:65; internal/template/templates/views/entry.html",
+   "weight": 1
+  },
+  {
+   "id": "F11",
+   "fact": "Tests that directly exercise Entry: internal/reader/filter/filter_test.go, internal/reader/rewrite/content_rewrite_test.go and url_rewrite_test.go, internal/validator/entry_test.go (EntryUpdateRequest and status validation), and internal/integration/integration_test.go. The API integration tests in internal/api/api_integration_test.go need a live server and are skipped unless TEST_MINIFLUX_* environment variables are set.",
+   "evidence": "internal/api/api_integration_test.go:20; internal/validator/entry_test.go:135",
+   "weight": 2
+  },
+  {
+   "id": "F12",
+   "fact": "There is no internal/model/entry_test.go, so `ShouldMarkAsReadOnView`, `NewEntry`, and `EntryUpdateRequest.Patch` have no direct unit tests. The storage SQL mapping is only covered by the integration tests, which need a database. This is a gap in test coverage.",
+   "evidence": "internal/model/entry.go:62",
+   "weight": 1
+  }
+ ],
+ "common_errors": [
+  "Claiming there is an ORM (such as GORM) or struct-tag-driven mapping that automatically handles new Entry fields in SQL; the mapping is done by hand in storage/entry.go and entry_query_builder.go",
+  "Claiming client/model.go reuses or imports internal/model.Entry; it is a separate copy that must be updated by hand",
+  "Claiming the API integration tests run with a plain `go test ./...`; they are skipped unless TEST_MINIFLUX_* environment variables are set",
+  "Claiming internal/model/entry_test.go exists and covers ShouldMarkAsReadOnView",
+  "Inventing a separate DTO or mapper layer between storage and the REST API; model.Entry is serialized to JSON directly",
+  "Claiming schema migrations live in a separate SQL files directory; they are Go functions in internal/database/migrations.go",
+  "Claiming the published date field is named PublishedAt in the Go struct; the field is Date, with JSON tag published_at",
+  "Saying updateEntry updates published_at; it deliberately does not"
+ ]
+}

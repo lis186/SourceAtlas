@@ -1,0 +1,21 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 1,
+  "F4": 1,
+  "F5": 1,
+  "F6": 1,
+  "F7": 0.5,
+  "F8": 1,
+  "F9": 1,
+  "F10": 0.5,
+  "F11": 1,
+  "F12": 1
+ },
+ "errors": [],
+ "extra_value": "The answer adds accurate, line-referenced detail beyond the rubric: the USE_MEDIA3_PLAYBACK_SERVICE flag and manifest placeholders that switch between the two playback services, DBWriter's single-thread executor and its EventBus posts, the sizes of the largest classes, the 37 migration branches in DBUpgrader, the static-analysis gates, and the AGENTS.md and Copilot setup.",
+ "usefulness": 9,
+ "coverage": 0.926,
+ "judge_cost": 0.36875939999999996
+}

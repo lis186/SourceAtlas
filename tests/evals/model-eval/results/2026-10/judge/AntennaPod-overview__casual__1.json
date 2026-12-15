@@ -1,0 +1,26 @@
+{
+ "facts": {
+  "F1": 0.5,
+  "F2": 0.5,
+  "F3": 1,
+  "F4": 0,
+  "F5": 0.5,
+  "F6": 0,
+  "F7": 0,
+  "F8": 0,
+  "F9": 0,
+  "F10": 0,
+  "F11": 0,
+  "F12": 0.5
+ },
+ "errors": [
+  {
+   "claim": "config/ contains lint and checkstyle configuration",
+   "why": "config/ contains only checkstyle and spotbugs directories; there is no lint config there."
+  }
+ ],
+ "extra_value": "It gives an accurate module table that matches settings.gradle, notes the per-module README files, and summarizes the AGENTS.md contributor rules, but it openly says it did not look inside any module.",
+ "usefulness": 4,
+ "coverage": 0.259,
+ "judge_cost": 0.6283646
+}

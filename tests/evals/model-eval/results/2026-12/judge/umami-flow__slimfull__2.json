@@ -1,0 +1,21 @@
+{
+ "facts": {
+  "F1": 0,
+  "F2": 0.5,
+  "F3": 0.5,
+  "F4": 1,
+  "F5": 1,
+  "F6": 0.5,
+  "F7": 0.5,
+  "F8": 1,
+  "F9": 0.5,
+  "F10": 1,
+  "F11": 0.5,
+  "F12": 0.5
+ },
+ "errors": [],
+ "extra_value": "It raises real security points beyond the rubric: an unknown username returns before any bcrypt compare, so timing could reveal which usernames exist; compareSync blocks the event loop; and legacy tokens without pwd are still accepted. All three are accurate.",
+ "usefulness": 6,
+ "coverage": 0.65,
+ "judge_cost": 0.31364899999999996
+}

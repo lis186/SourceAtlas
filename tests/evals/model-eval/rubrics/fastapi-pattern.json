@@ -1,0 +1,87 @@
+{
+ "facts": [
+  {
+   "id": "F1",
+   "fact": "Dependencies are declared with `Depends(callable)`. It is a factory function in fastapi/param_functions.py that returns a frozen `params.Depends` dataclass with the fields `dependency`, `use_cache` (default True) and `scope` ('function' | 'request' | None). `Security` subclasses `Depends` and adds `scopes`.",
+   "evidence": "fastapi/params.py:745-754; fastapi/param_functions.py:2283,2369",
+   "weight": 3
+  },
+  {
+   "id": "F2",
+   "fact": "`get_dependant()` in fastapi/dependencies/utils.py builds the dependency graph at route-registration time. It introspects the callable's signature and runs each parameter through `analyze_param`. When a parameter carries `Depends`, it recursively builds a sub-`Dependant` and appends it to `dependant.dependencies`. `Dependant` is a slots dataclass in fastapi/dependencies/models.py.",
+   "evidence": "fastapi/dependencies/utils.py:271-347; fastapi/dependencies/models.py:32-51",
+   "weight": 3
+  },
+  {
+   "id": "F3",
+   "fact": "`solve_dependencies()` resolves the graph at request time. It is recursive: sub-dependencies are solved first and their results are passed as keyword arguments. Async functions are awaited, plain sync functions run in a threadpool (`run_in_threadpool`), and generator or async-generator (yield) dependencies are wrapped as context managers and entered on an AsyncExitStack.",
+   "evidence": "fastapi/dependencies/utils.py:586-676; fastapi/dependencies/utils.py:566-575",
+   "weight": 3
+  },
+  {
+   "id": "F4",
+   "fact": "Testing: the codebase replaces dependencies through `app.dependency_overrides`, a dict that maps the original callable to a replacement. It is exercised with `TestClient`, as in docs_src/dependency_testing/tutorial001_an_py310.py. Tests reset it afterwards (`app.dependency_overrides = {}`) so the override does not leak into other tests.",
+   "evidence": "fastapi/applications.py:967-982; docs_src/dependency_testing/tutorial001_an_py310.py:26-30; tests/test_dependency_overrides.py:209-213",
+   "weight": 3
+  },
+  {
+   "id": "F5",
+   "fact": "Overrides are applied during `solve_dependencies`: the original callable is looked up in `dependency_overrides_provider.dependency_overrides`, and `get_dependant` is re-run on the replacement. The override's own signature (its query params and sub-dependencies) is therefore what gets resolved, not the original's. The provider is the FastAPI app, which passes itself to its router.",
+   "evidence": "fastapi/dependencies/utils.py:623-638; fastapi/applications.py:987",
+   "weight": 2
+  },
+  {
+   "id": "F6",
+   "fact": "Caching: within a single request, the result of a dependency is cached by a key of (call, security scopes, computed scope) and reused when the same dependency appears more than once. Passing `use_cache=False` to `Depends` disables this.",
+   "evidence": "fastapi/dependencies/models.py:82-96; fastapi/dependencies/utils.py:656-680",
+   "weight": 2
+  },
+  {
+   "id": "F7",
+   "fact": "Yield dependencies default to 'request' scope: teardown runs after the response is sent, on `fastapi_inner_astack`. `Depends(..., scope='function')` tears down right after the endpoint returns, on `fastapi_function_astack`. Both stacks are set up in routing.py. A request-scoped yield dependency that depends on a function-scoped one raises `DependencyScopeError`.",
+   "evidence": "fastapi/dependencies/models.py:229-234; fastapi/routing.py:140-144; fastapi/dependencies/utils.py:305-317; fastapi/exceptions.py:167",
+   "weight": 2
+  },
+  {
+   "id": "F8",
+   "fact": "The preferred convention is `Annotated[T, Depends(fn)]` (the `_an_` variants in docs_src), with a legacy default-value form `param = Depends(fn)`. `analyze_param` asserts that you cannot use `Depends` in both `Annotated` and the default value. A bare `Depends()` falls back to the type annotation as the dependency (the class shortcut).",
+   "evidence": "fastapi/dependencies/utils.py:381-471; docs_src/dependencies/tutorial001_an_py310.py",
+   "weight": 2
+  },
+  {
+   "id": "F9",
+   "fact": "Path-operation, router and app-level dependencies (`dependencies=[Depends(...)]`) have no parameter name, so their return value is discarded. `get_parameterless_sub_dependant` builds them, and they are inserted at the front of the endpoint's dependant. Router dependencies are merged parent-first when routers are included.",
+   "evidence": "fastapi/routing.py:855-869; fastapi/dependencies/utils.py:132-144; fastapi/routing.py:1350; docs_src/bigger_applications/app_an_py310/main.py:7",
+   "weight": 2
+  },
+  {
+   "id": "F10",
+   "fact": "Pitfall with yield dependencies: exceptions raised in the endpoint are re-thrown into the dependency at the `yield`. The dependency must re-raise (or raise an HTTPException) rather than silently swallow them. docs_src/dependencies/tutorial008b/008c/008d show catching and re-raising.",
+   "evidence": "docs_src/dependencies/tutorial008b_an_py310.py:18-22; docs_src/dependencies/tutorial008d_an_py310.py",
+   "weight": 1
+  },
+  {
+   "id": "F11",
+   "fact": "Any callable can be a dependency, including classes, instances with `__call__` (parameterized dependencies), `functools.partial` and wrapped/decorated functions. Detection unwraps partials and `__wrapped__` and checks `__call__` to decide between sync, async and generator handling.",
+   "evidence": "fastapi/dependencies/models.py:18-28,138-226; docs_src/dependencies/tutorial011_an_py310.py; tests/test_dependency_partial.py",
+   "weight": 1
+  },
+  {
+   "id": "F12",
+   "fact": "Dependency tests live in tests/ as files such as test_dependency_overrides.py, test_dependency_cache.py, test_dependency_class.py and test_dependency_yield_scope.py. Docs examples in docs_src are tested through tests/test_tutorial/.",
+   "evidence": "tests/test_dependency_overrides.py; tests/test_dependency_cache.py; tests/test_dependency_yield_scope.py",
+   "weight": 1
+  }
+ ],
+ "common_errors": [
+  "Claiming FastAPI uses a DI container, registry or service locator (e.g. a `Container`/`Provider` class, or registering providers at startup), when dependencies are plain callables resolved from function signatures.",
+  "Saying the dependency graph is built on every request, when `get_dependant` runs at route creation and only overridden dependencies are re-analyzed at request time.",
+  "Stating that dependency results are cached across requests or are singletons, when the cache is per-request only.",
+  "Claiming sync dependencies run on the event loop and block, when they run in a threadpool.",
+  "Saying `dependency_overrides` is keyed by string name or type, or is set on `APIRouter`/`TestClient`, when it is a dict on the FastAPI app keyed by the original callable.",
+  "Claiming yield-dependency cleanup always runs before the response is sent, ignoring the default 'request' scope versus `scope='function'`.",
+  "Stating that return values of `dependencies=[...]` decorator/router dependencies are injected into the endpoint.",
+  "Citing nonexistent files such as fastapi/dependencies/injector.py or fastapi/di.py, or describing `Depends` as a class defined in param_functions.py (it is a factory function there; the class is in params.py).",
+  "Claiming `Security` is unrelated to `Depends`, when it subclasses `params.Depends` and adds OAuth scopes."
+ ]
+}

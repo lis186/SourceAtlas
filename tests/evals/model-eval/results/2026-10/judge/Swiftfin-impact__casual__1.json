@@ -1,0 +1,21 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 0.5,
+  "F4": 0.5,
+  "F5": 0.5,
+  "F6": 0.5,
+  "F7": 0.5,
+  "F8": 0.5,
+  "F9": 0.5,
+  "F10": 0,
+  "F11": 0.5,
+  "F12": 0.5
+ },
+ "errors": [],
+ "extra_value": "The answer organizes impact by type of change (rename a member, change the init, change nullability, change the lifecycle). It also lists exact parameter-taking sites, such as ItemContentGroupProvider.swift:314 and DefaultContentGroupProvider/UserProfileRow holding optional sessions, which is practical for planning a refactor.",
+ "usefulness": 6,
+ "coverage": 0.552,
+ "judge_cost": 3.7680336
+}

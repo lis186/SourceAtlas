@@ -1,0 +1,30 @@
+{
+ "facts": {
+  "F1": 0.5,
+  "F2": 1,
+  "F3": 0.5,
+  "F4": 1,
+  "F5": 0.5,
+  "F6": 0,
+  "F7": 0,
+  "F8": 0,
+  "F9": 0,
+  "F10": 0,
+  "F11": 0.5,
+  "F12": 1
+ },
+ "errors": [
+  {
+   "claim": "The `<3.0.0` cap (pyproject.toml:154) blocks Pydantic 3, so risk is low.",
+   "why": "pyproject.toml:154 is in the `github-actions` dependency group, not the runtime dependencies. The runtime requirement `pydantic>=2.9.0` (pyproject.toml:46) has no upper bound, so nothing stops users from installing Pydantic 3, and the 'low risk' conclusion rests on this misreading."
+  },
+  {
+   "claim": "fastapi/ has 16 files importing pydantic, with 48 import statements.",
+   "why": "A line-start grep finds 19 files and 47 statements, and including indented imports gives 21 files and 62 statements. The numbers are approximate at best and don't match any consistent method."
+  }
+ ],
+ "extra_value": "It gives correct line citations for the v1 rejection paths (encoders.py:343, utils.py:68, exceptions.py:248, shared.py:192/204), notes that docs_src/pydantic_v1_in_v2 is excluded from lint and tests (pyproject.toml:251-255), and gives the lockfile version at uv.lock:2901.",
+ "usefulness": 4,
+ "coverage": 0.444,
+ "judge_cost": 0.3109206
+}

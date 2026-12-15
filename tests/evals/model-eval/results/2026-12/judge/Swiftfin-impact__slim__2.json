@@ -1,0 +1,30 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 0.5,
+  "F3": 0.5,
+  "F4": 0.5,
+  "F5": 0.5,
+  "F6": 0,
+  "F7": 0,
+  "F8": 0,
+  "F9": 0,
+  "F10": 1,
+  "F11": 0,
+  "F12": 0.5
+ },
+ "errors": [
+  {
+   "claim": "The full report, with the line-by-line list and the migration checklist, is saved to `.sourceatlas/impact/usersession.md`.",
+   "why": "There is no .sourceatlas directory in the repo, so the checklist the user asked for was neither delivered in the answer nor saved."
+  },
+  {
+   "claim": "91 dependent files, of which 9 are in `Swiftfin` (iOS)",
+   "why": "A grep for UserSession/userSession in Shared, Swiftfin and Swiftfin tvOS finds 101 files (excluding the definition) and 10 in Swiftfin/. The counts are off, but this depends on method, so it is only a minor inaccuracy."
+  }
+ ],
+ "extra_value": "It gives member-usage counts (.client and .user are used most), a breakdown of files by layer, and confirms there is no ObjC bridging. That is mildly useful for judging how far a rename would reach.",
+ "usefulness": 4,
+ "coverage": 0.431,
+ "judge_cost": 0.3028546
+}

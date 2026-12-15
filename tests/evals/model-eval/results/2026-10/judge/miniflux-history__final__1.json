@@ -1,0 +1,30 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 1,
+  "F4": 1,
+  "F5": 1,
+  "F6": 1,
+  "F7": 0.5,
+  "F8": 1,
+  "F9": 1,
+  "F10": 1,
+  "F11": 0.5,
+  "F12": 0
+ },
+ "errors": [
+  {
+   "claim": "Monthly commit counts: March 92, May 69, June 43, July 43",
+   "why": "Counting by author date gives March 97, May 80, June 37 and July 38. The answer probably used commit date, so this is a minor discrepancy, not necessarily wrong."
+  },
+  {
+   "claim": "Only 48% of sanitizer changes carry a test change",
+   "why": "48% is code-maat's coupling degree: shared revisions over the average revisions of the pair. It is not the share of sanitizer.go commits that touch the test file, which is closer to 12 of 34, or about 35%. The metric is misread."
+  }
+ ],
+ "extra_value": "Adds a release-tag timeline, a cross-layer coupling between migrations.go and storage/integration.go, a risk from duplication across the four feed adapters, and author counts per file. I checked migrations.go (10 authors) and pl_PL.json (8 authors), and both match.",
+ "usefulness": 8,
+ "coverage": 0.893,
+ "judge_cost": 0.563762
+}

@@ -1,0 +1,26 @@
+{
+ "facts": {
+  "F1": 0,
+  "F2": 1,
+  "F3": 0.5,
+  "F4": 1,
+  "F5": 0,
+  "F6": 0.5,
+  "F7": 0,
+  "F8": 0,
+  "F9": 0,
+  "F10": 0,
+  "F11": 1,
+  "F12": 0.5
+ },
+ "errors": [
+  {
+   "claim": "internal/database/migrations.go has 17 changes in the last year",
+   "why": "git log --since=2025-09-21 shows 20 commits touching migrations.go. The answer's other counts are within about 1 of the real numbers."
+  }
+ ],
+ "extra_value": "It gives packaging-workflow churn counts (docker.yml 15, debian_packages.yml 14) and scope-level breakdowns such as refactor(sanitizer) 17 and perf(sanitizer) 9, which match the git data closely; it also correctly notes the repo has 3,057 commits since 2017 and is on release v2.3.3.",
+ "usefulness": 4,
+ "coverage": 0.393,
+ "judge_cost": 0.510098
+}

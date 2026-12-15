@@ -1,0 +1,89 @@
+{
+ "facts": [
+  {
+   "id": "F1",
+   "fact": "The UI entry point is the /login Next.js page (src/app/login/page.tsx). It returns null, so no login form is shown, when DISABLE_LOGIN or CLOUD_MODE is set. Otherwise it renders LoginPage, which wraps LoginForm in LoginPageWrapper.",
+   "evidence": "src/app/login/page.tsx:6-11",
+   "weight": 2
+  },
+  {
+   "id": "F2",
+   "fact": "LoginForm submits username and password (both marked required on the client) through useUpdateQuery('/auth/login'). That hook calls useApi().post, then httpPost, then fetch with a JSON body. Non-OK responses are turned into rejected Errors carrying the code and status, which the form shows through getErrorMessage.",
+   "evidence": "src/app/login/LoginForm.tsx:22-47; src/components/hooks/queries/useUpdateQuery.ts:9; src/components/hooks/useApi.ts:9-16; src/lib/fetch.ts:24-41",
+   "weight": 3
+  },
+  {
+   "id": "F3",
+   "fact": "The server handler is POST in src/app/api/auth/login/route.ts. It calls parseRequest with loginRequestSchema (a zod object requiring string username and password) and skipAuth: true. If validation fails it returns a 400 badRequest.",
+   "evidence": "src/app/api/auth/login/route.ts:14-19; src/lib/request.ts:27-33; src/app/api/auth/login/schema.ts:3-7",
+   "weight": 3
+  },
+  {
+   "id": "F4",
+   "fact": "The user is looked up in the database with getUserByUsername(username, { includePassword: true }). This lowercases the username and runs a Prisma user.findUnique that skips soft-deleted users (deletedAt: null).",
+   "evidence": "src/app/api/auth/login/route.ts:23; src/queries/prisma/user.ts:29-47; src/queries/prisma/user.ts:60-61",
+   "weight": 3
+  },
+  {
+   "id": "F5",
+   "fact": "The password is checked with checkPassword, which uses bcrypt.compareSync. A missing user and a wrong password both return the same 401 unauthorized response with code 'incorrect-username-password'.",
+   "evidence": "src/app/api/auth/login/route.ts:25-27; src/lib/password.ts:9-10",
+   "weight": 3
+  },
+  {
+   "id": "F6",
+   "fact": "Outside cloud mode, the handler queries prisma twoFactorAuth.findUnique by userId. If 2FA is enabled but TWO_FACTOR_ENCRYPTION_KEY is not configured, it returns 503 serviceUnavailable. Otherwise it returns { requiresTwoFactor: true, partialToken }, where the partial token is a secure token of type 'partial-auth' that expires in 5 minutes.",
+   "evidence": "src/app/api/auth/login/route.ts:32-50; src/lib/two-factor/crypto.ts:11-14",
+   "weight": 3
+  },
+  {
+   "id": "F7",
+   "fact": "On a 2FA response, the client stores the partial token in sessionStorage under 'umami.partial-token' and redirects to /login/two-factor. That page sends the token as a Bearer token to POST /api/2fa/verify. The verify route checks the partial-token type, applies rate limiting (429), checks for OTP replay, verifies the TOTP or a backup code, and then issues the full token the same way the login route does.",
+   "evidence": "src/app/login/LoginForm.tsx:27-30; src/app/login/two-factor/LoginTwoFactorPage.tsx:34-41; src/app/api/2fa/verify/route.ts:31-39; src/app/api/2fa/verify/route.ts:66-78; src/app/api/2fa/verify/route.ts:137-142",
+   "weight": 2
+  },
+  {
+   "id": "F8",
+   "fact": "How the token is issued depends on whether Redis is enabled (REDIS_URL set). With Redis, saveAuth stores { userId, role, pwd } in Redis under a random 'auth:<hex>' key and returns a secure token that contains only { authKey }. Without Redis, a stateless secure token containing { userId, role, pwd } is created directly.",
+   "evidence": "src/app/api/auth/login/route.ts:56-60; src/lib/auth.ts:149-161; src/lib/redis.ts:106",
+   "weight": 3
+  },
+  {
+   "id": "F9",
+   "fact": "A 'secure token' is a jsonwebtoken-signed JWT that is then encrypted with AES-256-GCM (key derived with PBKDF2). The secret is a SHA-512 hash of APP_SECRET, falling back to DATABASE_URL.",
+   "evidence": "src/lib/jwt.ts:16-18; src/lib/crypto.ts:18-30; src/lib/crypto.ts:56-58",
+   "weight": 2
+  },
+  {
+   "id": "F10",
+   "fact": "The token includes pwd, a SHA-512 hash of the stored password hash. checkAuth compares it with the current password on later requests, so changing the password invalidates old tokens. checkAuth also rejects partial-auth tokens as sessions.",
+   "evidence": "src/app/api/auth/login/route.ts:51-52; src/lib/auth.ts:83-86; src/lib/auth.ts:98-100; src/lib/auth.ts:108-110",
+   "weight": 2
+  },
+  {
+   "id": "F11",
+   "fact": "On success the route fetches the user's teams with getAllUserTeams (Prisma team.findMany over membership, excluding deleted teams). It returns JSON with the token and a user object { id, username, role, createdAt, isAdmin, teams }.",
+   "evidence": "src/app/api/auth/login/route.ts:62-67; src/queries/prisma/team.ts:92-105",
+   "weight": 2
+  },
+  {
+   "id": "F12",
+   "fact": "On the client, a successful login stores the token in localStorage under 'umami.auth' (setClientAuthToken, then setItem with JSON.stringify), puts the user in the app store (setUser), and redirects to consumeReturnUrl() or '/'. consumeReturnUrl accepts only same-origin relative paths. useApi later sends the stored token as 'authorization: Bearer <token>' on API calls.",
+   "evidence": "src/app/login/LoginForm.tsx:32-34; src/lib/client.ts:8-9; src/lib/constants.ts:2; src/lib/storage.ts:1-4; src/lib/return-url.ts:6-28; src/components/hooks/useApi.ts:27-28",
+   "weight": 2
+  }
+ ],
+ "common_errors": [
+  "Claiming the session is stored in an HTTP-only cookie or set via Set-Cookie. The token is returned in the JSON body and stored in localStorage by the client.",
+  "Claiming a wrong password and an unknown username return different errors. Both return the same 401 'incorrect-username-password'.",
+  "Claiming the login endpoint has rate limiting or account lockout. Only the 2FA verify route does (checkRateLimit/recordFailedAttempt).",
+  "Claiming passwords are checked with argon2, a SHA hash, or plain comparison instead of bcrypt.compareSync.",
+  "Claiming the token is a plain unencrypted JWT. It is a JWT encrypted with AES-256-GCM (createSecureToken).",
+  "Claiming Redis is always used or required for sessions. It is used only when REDIS_URL is set; otherwise tokens are stateless.",
+  "Claiming the login route calls checkAuth or requires an existing Bearer token. It uses skipAuth: true.",
+  "Claiming a stateless token has an explicit expiry. Only the partial 2FA token has expiresIn '5m'; Redis-backed sessions get the Redis client's default 3600s TTL.",
+  "Claiming a Next.js middleware or NextAuth/next-auth handles login. Login is a custom App Router route handler.",
+  "Claiming the 2FA check reads the user's twoFactorRequired field. The route queries the twoFactorAuth table's isEnabled flag and skips the check entirely in CLOUD_MODE.",
+  "Claiming ClickHouse is queried during login. Only the Prisma relational database (and optionally Redis) is involved."
+ ]
+}

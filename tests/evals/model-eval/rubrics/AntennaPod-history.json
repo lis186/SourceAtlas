@@ -1,0 +1,80 @@
+{
+ "facts": [
+  {
+   "fact": "The analysis window runs from about 2025-09-27 to 2026-09-27, measured back from the newest commit (d3c01a5cd, 2026-09-27). It holds about 338 commits, 10 of them merges, from about 50 distinct author names.",
+   "evidence": "git log --since=2025-09-27 --format=%H | wc -l (HEAD d3c01a5cd)",
+   "weight": 2,
+   "id": "F1"
+  },
+  {
+   "fact": "The top hotspot is playback/service/.../Media3PlaybackService.java, with about 42 commits in the window. That is more than any other file.",
+   "evidence": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/Media3PlaybackService.java:83",
+   "weight": 3,
+   "id": "F2"
+  },
+  {
+   "fact": "The other top hotspots are ui/i18n/src/main/res/values/strings.xml (~37 commits), app/build.gradle (~30), and playback/service/.../internal/MediaLibrarySessionCallback.java (~24). Next come PodDBAdapter.java, SubscriptionFragment.java and MainActivity.java (~15 each), then PlaybackService.java, MediaItemAdapter.java and AGENTS.md (~14 each).",
+   "evidence": "ui/i18n/src/main/res/values/strings.xml:1; app/build.gradle:1; playback/service/src/main/java/de/danoeh/antennapod/playback/service/internal/MediaLibrarySessionCallback.java:1",
+   "weight": 3,
+   "id": "F3"
+  },
+  {
+   "fact": "The strongest temporal coupling is Media3PlaybackService.java with MediaLibrarySessionCallback.java: about 13 co-changing commits, more than half of the callback's changes. Other playback pairs follow, such as Media3PlaybackService with MediaItemAdapter (~6), PlaybackServiceStarter (~5) and ExoPlayerUtils (~4).",
+   "evidence": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/internal/MediaLibrarySessionCallback.java:1",
+   "weight": 3,
+   "id": "F4"
+  },
+  {
+   "fact": "Storage-layer coupling: PodDBAdapter.java changes together with DBReader.java and DBWriter.java (~4 commits each), and DbReaderTest follows DBReader and PodDBAdapter (~3). In the UI, FeedItemMenuHandler and EpisodeMultiSelectActionHandler co-change (~4 of 5).",
+   "evidence": "storage/database/src/main/java/de/danoeh/antennapod/storage/database/PodDBAdapter.java:1",
+   "weight": 2,
+   "id": "F5"
+  },
+  {
+   "fact": "The playback hotspot comes from the Media3 migration. 'Playback service rewrite (#8232)' added Media3PlaybackService (a MediaLibraryService) around 2026-02-08, and 'Add back Chromecast support (#8275)' followed. The old 2000+ line PlaybackService (MediaBrowserServiceCompat) is still present, so two playback service implementations exist side by side.",
+   "evidence": "playback/service/src/main/java/de/danoeh/antennapod/playback/service/PlaybackService.java:126",
+   "weight": 3,
+   "id": "F6"
+  },
+  {
+   "fact": "Hans-Peter Lehmann dominates authorship with about 201 of 338 commits (~60%). Next are ByteHamster (~35), Weblate bot (~14), Copilot (~14), and then a long tail of contributors with ≤7 commits each.",
+   "evidence": "git log --since=2025-09-27 --format=%an | sort | uniq -c",
+   "weight": 3,
+   "id": "F7"
+  },
+  {
+   "fact": "The knowledge map by area is highly concentrated in one person. Hans-Peter Lehmann has about 65 playback commits, ~68 in app UI, ~15 in storage, ~27 in net and ~22 in .github, and wrote ~31 of the 42 Media3PlaybackService commits. This is a bus-factor/knowledge-concentration risk, especially in playback.",
+   "evidence": "git log --since=2025-09-27 --format=%an -- playback",
+   "weight": 3,
+   "id": "F8"
+  },
+  {
+   "fact": "app/build.gradle churn comes mainly from release management by ByteHamster: 'Bump version to 3.12.0-betaN/3.12.0/3.12.1' commits and master→develop merges. Few of these are feature changes.",
+   "evidence": "app/build.gradle:1",
+   "weight": 2,
+   "id": "F9"
+  },
+  {
+   "fact": "Translations are a separate channel. Translated values-*/strings.xml files (e.g. values-fr ~13, values-de ~10) are changed by the Weblate bot, while the English values/strings.xml is edited by developers alongside features. This makes strings.xml an artifact coupled to many features, not a logic hotspot.",
+   "evidence": "ui/i18n/src/main/res/values-fr/strings.xml:1",
+   "weight": 2,
+   "id": "F10"
+  },
+  {
+   "fact": "AI-agent and automation work is visible in the history. AGENTS.md was added in #8303 (2026-02-22) and changed ~14 times, Copilot is a commit author (~14 commits), and several .github/workflows files (checks.yml ~11, pr-conventions.yml ~9, copilot-setup-steps.yml) co-change.",
+   "evidence": "AGENTS.md:1",
+   "weight": 1,
+   "id": "F11"
+  }
+ ],
+ "common_errors": [
+  "Treating the old PlaybackService.java as the main playback hotspot, or not seeing that Media3PlaybackService/MediaLibrarySessionCallback are new files from the 2026 rewrite",
+  "Listing translated values-*/strings.xml files as top code hotspots, or ranking them above the English strings.xml, without noting they are Weblate-bot driven",
+  "Reporting strings.xml or app/build.gradle as the #1 hotspot instead of Media3PlaybackService.java",
+  "Using wall-clock 'today' (2026-09-29) or a stale window and getting very different commit counts (e.g. thousands of commits or counts for the whole history)",
+  "Reporting co-change pairs that are dominated by large translation/bulk commits (values-xx/strings.xml pairs) as meaningful architectural coupling",
+  "Claiming a broad, evenly distributed contributor base or naming ByteHamster as the primary feature developer, when most feature commits are by Hans-Peter Lehmann and ByteHamster's are mostly version bumps/merges",
+  "Inventing hotspots in modules with little recent activity (e.g. claiming net/download or feed parser files are top-changed) without git evidence",
+  "Claiming PlaybackService.java was deleted or fully replaced; it still exists alongside Media3PlaybackService"
+ ]
+}

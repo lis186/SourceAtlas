@@ -1,0 +1,21 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 0.5,
+  "F4": 1,
+  "F5": 1,
+  "F6": 0.5,
+  "F7": 1,
+  "F8": 0,
+  "F9": 0,
+  "F10": 1,
+  "F11": 1,
+  "F12": 1
+ },
+ "errors": [],
+ "extra_value": "It correctly flags that the BaseModel imports in routing.py/applications.py sit in docstring examples. It also notes the copies of pydantic internals in _compat/shared.py, the `__pydantic_config__` usage, the excluded pydantic_v1_in_v2 docs tutorials, and gives a concrete migration checklist.",
+ "usefulness": 8,
+ "coverage": 0.759,
+ "judge_cost": 0.558814
+}

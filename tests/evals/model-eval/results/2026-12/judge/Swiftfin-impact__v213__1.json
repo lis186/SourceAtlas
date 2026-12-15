@@ -1,0 +1,21 @@
+{
+ "facts": {
+  "F1": 1,
+  "F2": 1,
+  "F3": 0.5,
+  "F4": 1,
+  "F5": 1,
+  "F6": 0,
+  "F7": 0.5,
+  "F8": 0,
+  "F9": 0,
+  "F10": 1,
+  "F11": 0,
+  "F12": 0.5
+ },
+ "errors": [],
+ "extra_value": "The answer adds counts of member usage (.client, .user, currentUserSession() call sites) and points out the force-unwrap at ServerUsersRow.swift:69 (`userSession!.client`), which I verified. Both help judge how risky a change to the API surface would be.",
+ "usefulness": 5,
+ "coverage": 0.621,
+ "judge_cost": 0.317004
+}
